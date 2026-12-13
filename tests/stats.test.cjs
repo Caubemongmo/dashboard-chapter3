@@ -1,25 +1,71 @@
-const assert=require('node:assert/strict');
-const S=require('../dist/stats.js');
-const row=(id,v)=>({speaker_id:id,speaker_name:id,overall:v,content:v,presentation:v,relevance:v});
-assert.equal(S.quantile([1,2,3,4],.25),1.75);
-assert.equal(S.quantile([1,2,3,4],.5),2.5);
-assert.equal(S.quantile([], .5),null);
-const speakers=S.aggregate([row('a',5),row('a',3),row('b',4),row('c',2)]);
-let st=S.summary(speakers,'overall','a');
-assert.equal(st.rank,1);assert.equal(st.equal,2);assert.equal(st.percentile,200/3);assert.equal(st.n,3);
-assert.equal(S.summary(speakers,'overall','c').rank,3);
-const filtered=speakers.filter(s=>s.n>=2);
-assert.equal(S.summary(filtered,'overall','a').percentile,50);
-assert.equal(S.summary(filtered,'overall','b').score,undefined);
-assert.equal(S.summary([],'overall','a').median,null);
-const raw=S.parseCSV('\ufeffspeaker_id;speaker_name;overall;content;presentation;relevance\r\n001;"Tên, có \"\"dấu\"\"";4;5;3;4\r\n');
-assert.equal(raw[0].speaker_id,'001');assert.equal(raw[0].speaker_name,'Tên, có "dấu"');
-assert.throws(()=>S.parseCSV('speaker_id,overall,content,presentation,relevance\na,4,,5,4'),/điểm nguyên/);
-assert.throws(()=>S.parseCSV('speaker_id,overall,content,presentation,relevance\na,4.5,4,5,4'),/điểm nguyên/);
-assert.throws(()=>S.parseCSV('speaker_id,overall,content,presentation,relevance\na,4,4,5,6'),/điểm nguyên/);
-assert.throws(()=>S.parseCSV('speaker_id,overall,overall,content,presentation,relevance\na,4,4,4,5,4'),/trùng/);
-assert.throws(()=>S.parseCSV('speaker_id,overall,content,presentation,relevance\n"a,4,4,5,4'),/chưa đóng/);
-const demo=S.demo();assert.deepEqual(S.demo(),demo);assert.equal(S.aggregate(demo).length,114);assert.deepEqual(S.parseCSV(S.csv(demo)),demo);
-assert.ok(demo.every(r=>S.criteria.every(c=>Number.isInteger(r[c.key])&&r[c.key]>=1&&r[c.key]<=5)));
-assert.equal(S.aggregate(demo).find(s=>s.id==='317').n,46);
-console.log('Statistical core and CSV checks passed.',demo.length,'synthetic ballots.');
+// Kiểm tra lõi thống kê và dữ liệu Skytrax đã đóng gói. Chạy: node tests/stats.test.cjs
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const S = require('../dist/stats.js');
+
+// Phân vị nội suy tuyến tính
+assert.equal(S.quantile([1, 2, 3, 4], 0.25), 1.75);
+assert.equal(S.quantile([1, 2, 3, 4], 0.5), 2.5);
+assert.equal(S.quantile([], 0.5), null);
+
+// Mã hóa -> giải mã -> tổng hợp trên dữ liệu nhỏ
+const all = (v) => Object.fromEntries(S.criteria.map((c) => [c.key, v]));
+const rows = [
+  { airline: 'A', ...all(5), overall: 10, recommend: 1, year: 2015 },
+  { airline: 'A', ...all(3), entertainment: 0, overall: 6, recommend: 0, year: 2018 },
+  { airline: 'B', ...all(4), overall: 8, recommend: 1, year: 2015 },
+  { airline: 'C', ...all(2), overall: 2, year: 2015 },
+];
+const data = S.decode(S.encode(rows, ['A', 'B', 'C']));
+assert.equal(data.n, 4);
+let airlines = S.aggregate(data);
+const A = airlines.find((a) => a.id === 'A');
+assert.equal(A.n, 2);
+assert.equal(A.means.seat_comfort, 4);
+assert.equal(A.counts.entertainment, 1, 'điểm thiếu không được tính vào số lượt chấm');
+assert.equal(A.means.entertainment, 5);
+assert.equal(A.means.overall, 8);
+assert.equal(A.means.recommend, 50);
+assert.equal(airlines.find((a) => a.id === 'C').counts.recommend, 0);
+assert.deepEqual(A.hist.seat_comfort, [0, 0, 1, 0, 1]);
+
+// Hạng kiểu 1,2,2,4 và percentile = (thấp hơn + 0.5 × đồng điểm) / N
+let st = S.summary(airlines, 'seat_comfort', 'A');
+assert.equal(st.rank, 1); assert.equal(st.equal, 2); assert.equal(st.percentile, 200 / 3); assert.equal(st.n, 3);
+assert.equal(S.summary(airlines, 'seat_comfort', 'C').rank, 3);
+assert.equal(S.summary([], 'seat_comfort', 'A').median, null);
+
+// Ngưỡng số lượt chấm áp dụng riêng từng tiêu chí
+assert.equal(S.eligible(airlines, 'seat_comfort', 2).length, 1);
+assert.equal(S.eligible(airlines, 'entertainment', 2).length, 0);
+
+// Bộ lọc năm
+airlines = S.aggregate(data, { from: 2016, to: 2019 });
+assert.equal(airlines.length, 1); assert.equal(airlines[0].n, 1);
+
+// Độ lệch chuẩn mẫu từ histogram
+const hs = S.histStats([0, 0, 1, 0, 1]);
+assert.equal(hs.mean, 4); assert.equal(hs.sd, Math.SQRT2);
+assert.equal(S.histStats([0, 0, 0, 0, 1]).sd, null);
+
+// Dữ liệu thật: khớp với data/processed/airline_category_summary.csv do pandas tính
+require('../dist/data.js');
+const real = S.decode(globalThis.SKYTRAX_DATA);
+assert.equal(real.n, 61183);
+const agg = S.aggregate(real);
+assert.equal(agg.length, 81);
+assert.equal(agg.reduce((s, a) => s + a.n, 0), 61183);
+const csv = fs.readFileSync(path.join(__dirname, '../data/processed/airline_category_summary.csv'), 'utf8')
+  .replace(/^﻿/, '').trim().split(/\r?\n/).slice(1);
+for (const line of csv) {
+  const parts = line.split(',');
+  const [total, count, avg, category] = [+parts.pop(), +parts.pop(), +parts.pop(), parts.pop()];
+  const airline = parts.join(',').replace(/^"|"$/g, '');
+  const a = agg.find((x) => x.id === airline);
+  assert.ok(a, airline);
+  assert.equal(a.n, total, airline);
+  assert.equal(a.counts[category], count, `${airline} ${category}`);
+  assert.ok(Math.abs(a.means[category] - avg) < 1e-4, `${airline} ${category}`);
+}
+console.log(`Đạt: lõi thống kê + ${real.n.toLocaleString('vi-VN')} review Skytrax, ${agg.length} hãng; ${csv.length} ô hãng × tiêu chí khớp pandas.`);

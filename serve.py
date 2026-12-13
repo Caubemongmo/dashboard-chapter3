@@ -17,7 +17,7 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path == '/dashboard-health':
-            body = json.dumps({'app': 'chapter3-speaker-dashboard', 'version': 1}).encode()
+            body = json.dumps({'app': 'chapter3-airline-dashboard', 'version': 1}).encode()
             self.send_response(200)
             self.send_header('Content-Type', 'application/json')
             self.send_header('Content-Length', str(len(body)))
@@ -39,7 +39,7 @@ def main():
         url = f'http://127.0.0.1:{port}'
         try:
             with urllib.request.urlopen(url + '/dashboard-health', timeout=.3) as resp:
-                if json.load(resp).get('app') == 'chapter3-speaker-dashboard':
+                if json.load(resp).get('app') == 'chapter3-airline-dashboard':
                     if not args.no_open:
                         webbrowser.open(url)
                     if sys.stdout is not None:

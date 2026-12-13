@@ -1,38 +1,184 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đối chiếu diễn giả · Chapter 3</title><link rel="stylesheet" href="style.css"><script defer src="stats.js"></script><script defer src="app.js"></script></head>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Đối chiếu hãng bay · Chapter 3</title>
+<link rel="stylesheet" href="style.css">
+<script defer src="data.js"></script>
+<script defer src="stats.js"></script>
+<script defer src="app.js"></script>
+</head>
 <body>
-<header class="topbar"><a class="brand" href="#"><span class="brand-mark">↗</span> SPEAKER INSIGHTS</a><span class="topnote">Chapter 3 · Comparing Individual Performance with Peers</span><button class="quiet" id="helpButton">Cách đọc & công thức</button></header>
+<header class="topbar">
+  <a class="brand" href="#"><span class="brand-mark">↗</span> AIRLINE PEER INSIGHTS</a>
+  <span class="topnote">Chapter 3 · Comparing Individual Performance with Peers · The Big Book of Dashboards</span>
+  <button class="quiet" id="helpButton">Cách đọc &amp; công thức</button>
+</header>
+
 <main>
-<div class="intro"><div><p class="eyebrow">PHÂN TÍCH KẾT QUẢ HỘI NGHỊ</p><h1>Điểm cá nhân trong bối cảnh của nhóm.</h1><p class="subtitle">Đối chiếu từng tiêu chí, hiểu phân bố và khám phá phản hồi phía sau điểm số.</p></div><button class="secondary" id="fullscreen">Toàn màn hình</button></div>
-<div class="data-notice" id="dataNotice"><span class="notice-dot"></span><span id="dataLabel">Dữ liệu minh họa mô phỏng · Không phải dữ liệu gốc trong sách.</span><div class="notice-actions"><label class="file-button">Nhập CSV<input id="csvFile" type="file" accept=".csv,text/csv"></label><button id="sampleButton" class="text-button">Tải CSV mẫu</button><button id="demoButton" class="text-button" hidden>Về minh họa</button></div></div>
-<div id="status" class="status" role="status" aria-live="polite" hidden></div>
-<section class="controls" aria-label="Tùy chọn tương tác">
-<div class="control speaker-control"><label for="speakerSelect">DIỄN GIẢ ĐƯỢC CHỌN</label><select id="speakerSelect"></select></div>
-<div class="control threshold-control"><label for="minimum">SỐ PHẢN HỒI TỐI THIỂU <output id="minimumValue" for="minimum">5</output></label><input id="minimum" type="range" min="1" max="150" value="5"><div class="range-label"><span>1 lượt</span><span id="thresholdMax">150 lượt</span></div></div>
-<div class="control"><label for="viewMode">KIỂU BIỂU ĐỒ</label><select id="viewMode"><option value="jitter">Jitter plot</option><option value="box">Box plot + điểm cá nhân</option></select></div>
-<div class="control toggles"><label class="switch-label"><input type="checkbox" id="sizeByCount"><span>Kích thước theo số phản hồi</span></label><label class="switch-label"><input type="checkbox" id="fullScale" checked><span>Toàn thang điểm 1–5</span></label></div>
-<button id="reset" class="reset-button" title="Đặt lại các lựa chọn">Đặt lại</button>
-</section>
-<section class="summary-strip" aria-label="Tóm tắt nhóm"><div><span>Đang so sánh</span><strong id="groupCount">—</strong><small>diễn giả sau lọc</small></div><div><span>Đã loại bởi bộ lọc</span><strong id="excludedCount">—</strong><small>diễn giả dưới ngưỡng</small></div><div><span>Phản hồi của người được chọn</span><strong id="selectedCount">—</strong><small>phiếu đủ bốn tiêu chí</small></div><div class="summary-caption"><p id="selectionMessage"></p></div></section>
-<section class="chart-panel"><div class="section-heading"><div><h2>So sánh điểm đánh giá</h2><p id="chartDescription">Mỗi chấm là điểm trung bình của một diễn giả ở một tiêu chí.</p></div><div class="legend"><span><i class="blue-dot"></i>Được chọn</span><span><i class="gray-dot"></i>Nhóm so sánh</span><span><i class="median-line"></i>Trung vị</span><span><i class="quartile-swatch"></i>Q1–Q3</span></div></div>
-<div id="chartWrap" class="chart-wrap"><svg id="mainChart" role="img" aria-label="Biểu đồ so sánh điểm trung bình qua bốn tiêu chí"></svg><div id="emptyChart" class="empty" hidden>Không có diễn giả đạt ngưỡng. Hãy giảm số phản hồi tối thiểu.</div></div>
-<div id="metricCards" class="metric-grid"></div><p class="chart-footnote" id="chartFootnote"></p>
-</section>
-<div class="details-grid">
-<section class="panel"><div class="section-heading"><div><p class="eyebrow">PHÍA SAU ĐIỂM TRUNG BÌNH</p><h2>Mức đồng thuận của người nghe</h2><p>Phân bố phiếu đánh giá của diễn giả được chọn.</p></div><select id="detailCriterion" aria-label="Tiêu chí xem phân bố"></select></div><div id="responseDistribution"></div><p id="agreementNote" class="supporting-note"></p></section>
-<section class="panel"><div class="section-heading"><div><p class="eyebrow">BỐI CẢNH LƯỢNG PHẢN HỒI</p><h2>Phản hồi giữa các diễn giả</h2><p>Toàn bộ dữ liệu trước lọc. Thanh xanh chứa người được chọn.</p></div></div><div id="countDistribution"></div><p class="supporting-note">Số phản hồi cung cấp bối cảnh, chưa tự chứng minh tính đại diện hay độ tin cậy của kết quả.</p></section>
-</div>
-<section class="panel ranking-panel"><div class="section-heading"><div><h2>Bảng đối chiếu</h2><p id="tableCaption">Xếp theo tiêu chí được chọn, chỉ gồm diễn giả đạt ngưỡng.</p></div><div class="table-tools"><input id="tableSearch" placeholder="Tìm mã hoặc tên…" aria-label="Tìm trong bảng"><select id="sortCriterion" aria-label="Tiêu chí sắp xếp"></select><button class="secondary" id="exportButton">Xuất bảng CSV</button></div></div><div class="table-scroll"><table><thead><tr><th>Thứ hạng</th><th>Diễn giả</th><th>Số phản hồi</th><th>Overall</th><th>Content</th><th>Presentation</th><th>Relevance</th><th>Percentile</th></tr></thead><tbody id="rankingBody"></tbody></table></div><p id="tableEmpty" class="supporting-note" hidden>Không có kết quả phù hợp.</p></section>
-<footer>Phỏng theo Chapter 3, <em>The Big Book of Dashboards</em> · Steve Wexler, Data Revelations.<br>Bản triển khai độc lập để học và trình bày. Dữ liệu nhập chỉ được đọc trong trình duyệt, không gửi ra ngoài và không lưu qua lần tải lại.</footer>
+  <div class="intro">
+    <div>
+      <p class="eyebrow">SKYTRAX AIRLINE REVIEWS · <span id="yearSpan">2002–2019</span></p>
+      <h1>Một hãng bay đặt cạnh các hãng còn lại.</h1>
+      <p class="subtitle">Chọn một hãng để xem điểm trung bình của hãng ở từng tiêu chí, so với toàn bộ các hãng khác, cùng vị trí xếp hạng và số lượt đánh giá phía sau mỗi điểm.</p>
+    </div>
+    <button class="secondary" id="fullscreen">Toàn màn hình</button>
+  </div>
+
+  <div class="data-notice" id="dataNotice">
+    <span class="notice-dot"></span>
+    <span id="dataLabel">Đang tải dữ liệu…</span>
+  </div>
+  <div id="status" class="status" role="status" aria-live="polite" hidden></div>
+
+  <section class="controls" aria-label="Tùy chọn tương tác">
+    <div class="control-row">
+      <div class="control airline-control">
+        <label for="airlineSelect">HÃNG ĐƯỢC CHỌN</label>
+        <select id="airlineSelect"></select>
+      </div>
+      <div class="control threshold-control">
+        <label for="minimum">SỐ LƯỢT CHẤM TỐI THIỂU <output id="minimumValue" for="minimum">10</output></label>
+        <input id="minimum" type="range" min="0" max="18" step="1" value="4">
+        <div class="range-label"><span>1</span><span>2.000</span></div>
+      </div>
+      <div class="control">
+        <label for="viewMode">KIỂU BIỂU ĐỒ</label>
+        <select id="viewMode">
+          <option value="jitter">Jitter plot (Hình 3.1)</option>
+          <option value="unit">Unit histogram (Hình 3.14)</option>
+          <option value="box">Box plot + hãng chọn (Hình 3.16)</option>
+        </select>
+      </div>
+      <div class="control toggles">
+        <label class="switch-label"><input type="checkbox" id="sizeByCount"><span>Kích thước theo số lượt chấm</span></label>
+        <label class="switch-label"><input type="checkbox" id="zeroAxis"><span>Trục bắt đầu từ 0 (Hình 3.10)</span></label>
+      </div>
+      <button id="reset" class="reset-button" title="Đặt lại mọi lựa chọn">Đặt lại</button>
+    </div>
+    <div class="control-row peer-row">
+      <p class="peer-title">NHÓM SO SÁNH<small>Lọc review trước khi tính điểm</small></p>
+      <div class="control">
+        <label for="cabinSelect">HẠNG GHẾ</label>
+        <select id="cabinSelect"></select>
+      </div>
+      <div class="control">
+        <label for="travellerSelect">LOẠI HÀNH KHÁCH</label>
+        <select id="travellerSelect"></select>
+      </div>
+      <div class="control year-control">
+        <label for="yearFrom">NĂM ĐÁNH GIÁ</label>
+        <div class="year-pair"><select id="yearFrom" aria-label="Từ năm"></select><span>đến</span><select id="yearTo" aria-label="Đến năm"></select></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="summary-strip" aria-label="Tóm tắt nhóm">
+    <div><span>Đang so sánh</span><strong id="groupCount">—</strong><small>hãng đủ ngưỡng</small></div>
+    <div><span>Bị loại bởi ngưỡng</span><strong id="excludedCount">—</strong><small>hãng có ít review</small></div>
+    <div><span>Review của hãng chọn</span><strong id="selectedCount">—</strong><small>trong nhóm so sánh</small></div>
+    <div><span>Điểm tổng thể</span><strong id="selectedOverall">—</strong><small>/ 10</small></div>
+    <div><span>Giới thiệu hãng</span><strong id="selectedRecommend">—</strong><small>số review chọn “yes”</small></div>
+    <div class="summary-caption"><p id="selectionMessage"></p></div>
+  </section>
+
+  <section class="chart-panel">
+    <div class="section-heading">
+      <div>
+        <h2>Điểm trung bình theo tiêu chí, hãng chọn so với các hãng khác</h2>
+        <p id="chartDescription">Mỗi chấm là điểm trung bình (thang 1–5) của một hãng ở một tiêu chí.</p>
+      </div>
+      <div class="legend">
+        <span><i class="blue-dot"></i><b id="legendSelected">Hãng chọn</b></span>
+        <span><i class="gray-dot"></i>Các hãng khác</span>
+        <span><i class="median-line"></i>Trung vị</span>
+        <span><i class="quartile-swatch"></i>Q1–Q3</span>
+      </div>
+    </div>
+    <div id="chartWrap" class="chart-wrap">
+      <svg id="mainChart" role="img" aria-label="Biểu đồ so sánh điểm trung bình của các hãng qua sáu tiêu chí"></svg>
+      <div id="emptyChart" class="empty" hidden>Không có hãng nào đạt ngưỡng. Hãy giảm số lượt chấm tối thiểu hoặc nới nhóm so sánh.</div>
+    </div>
+    <div id="metricCards" class="metric-grid"></div>
+    <p class="chart-footnote" id="chartFootnote"></p>
+  </section>
+
+  <div class="details-grid">
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PHÍA SAU ĐIỂM TRUNG BÌNH</p>
+          <h2>Phân bố điểm 1–5</h2>
+          <p>Tỷ lệ lượt chấm của hãng chọn (xanh) so với toàn bộ review trong nhóm so sánh (xám).</p>
+        </div>
+        <select id="detailCriterion" aria-label="Tiêu chí xem phân bố"></select>
+      </div>
+      <div id="responseDistribution"></div>
+      <p id="agreementNote" class="supporting-note"></p>
+    </section>
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">BỐI CẢNH SỐ LƯỢNG REVIEW (HÌNH 3.7)</p>
+          <h2>Số review mỗi hãng</h2>
+          <p>Histogram số hãng theo số review trong nhóm so sánh, trước khi áp ngưỡng. Thanh xanh chứa hãng chọn.</p>
+        </div>
+      </div>
+      <div id="countDistribution"></div>
+    </section>
+  </div>
+
+  <section class="panel ranking-panel">
+    <div class="section-heading">
+      <div>
+        <p class="eyebrow">KPI TABLE (HÌNH 3.5)</p>
+        <h2>Bảng xếp hạng và percentile</h2>
+        <p id="tableCaption"></p>
+      </div>
+      <div class="table-tools">
+        <input id="tableSearch" placeholder="Tìm hãng…" aria-label="Tìm hãng trong bảng">
+        <select id="sortCriterion" aria-label="Chỉ số sắp xếp"></select>
+        <button class="secondary" id="exportButton">Xuất bảng CSV</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table>
+        <thead><tr id="tableHead"></tr></thead>
+        <tbody id="rankingBody"></tbody>
+      </table>
+    </div>
+    <p id="tableEmpty" class="supporting-note" hidden>Không có hãng phù hợp.</p>
+  </section>
+
+  <footer>
+    Tái hiện dashboard Chapter 3, <em>The Big Book of Dashboards</em> (Wexler, Shaffer, Cotgreave), bản gốc của Steve Wexler, Data Revelations.<br>
+    Dữ liệu: Skytrax Airline Reviews, thu thập từ airlinequality.com mùa xuân 2019 (Kaggle: efehandanisman/skytrax-airline-reviews). Review do hành khách tự gửi, không phải mẫu ngẫu nhiên.
+  </footer>
 </main>
+
 <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
-<dialog id="helpDialog"><div class="dialog-head"><h2>Cách đọc & quy tắc tính</h2><button id="closeHelp" class="quiet">Đóng ✕</button></div><div class="help-content">
-<h3>Đọc biểu đồ</h3><p>Mỗi chấm đại diện cho trung bình của một diễn giả theo tiêu chí. Chiều cao là điểm; dịch ngang trong jitter chỉ giảm chồng lấp. Chấm xanh lớn để làm nổi bật lựa chọn, không mặc định có nhiều phản hồi hơn. Khi bật kích thước theo phản hồi, diện tích các chấm nền tỷ lệ với số phiếu; chấm xanh có viền nhấn.</p>
-<h3>Nhóm so sánh</h3><p>Chỉ diễn giả có số phản hồi ≥ ngưỡng mới được đưa vào biểu đồ và tính các mốc. Nhóm bao gồm người được chọn nếu đủ ngưỡng. Nếu người đó bị lọc, giao diện giữ lựa chọn và thông báo, không âm thầm đổi người.</p>
-<h3>Trung vị, tứ phân vị và box plot</h3><p>Q1, median, Q3 là phân vị 25%, 50%, 75% của các điểm trung bình diễn giả, tính bằng nội suy tuyến tính tại vị trí (N−1)×p. Vùng Q1–Q3 mô tả phần giữa phân bố, không phải khoảng tin cậy. Box plot có râu đến quan sát ngoài cùng trong hàng rào Q1−1,5IQR và Q3+1,5IQR; điểm ngoài hàng rào được vẽ riêng.</p>
-<h3>Thứ hạng và percentile</h3><p>Thứ hạng = 1 + số diễn giả có điểm cao hơn. Đồng điểm nhận cùng hạng theo kiểu 1, 2, 2, 4. Percentile rank = 100 × (số người điểm thấp hơn + 0,5 × số người đồng điểm) / N. Người được chọn được tính trong nhóm đồng điểm; nhóm chỉ có một người cho percentile 50%. Tính trên điểm chưa làm tròn, sai số so sánh 10⁻¹⁰. Đây là quy ước của bản triển khai này, không xác nhận công thức gốc của sách. Percentile không phải tỷ lệ khán giả hài lòng.</p>
-<h3>Phản hồi và độ phân tán</h3><p>Biểu đồ 1–5 thể hiện các phiếu của riêng diễn giả. Độ lệch chuẩn mẫu dùng n−1, không xác định khi n&lt;2. Nó mô tả độ phân tán, không phải khoảng tin cậy. Giao diện không suy ra ý nghĩa thống kê hoặc quan hệ nhân quả.</p>
-<h3>Nhập CSV</h3><p>Mỗi dòng là một lượt đánh giá, đủ bốn điểm nguyên 1–5. Cột bắt buộc: <code>speaker_id,overall,content,presentation,relevance</code>; <code>speaker_name</code> tùy chọn. Hỗ trợ UTF-8, dấu phẩy hoặc chấm phẩy, trường có dấu ngoặc kép. Không dùng CSV điểm trung bình. Dòng thiếu/sai sẽ báo lỗi và giữ dữ liệu cũ, không tự xóa dòng. Giới hạn 12 MB, 50.000 dòng. Không thể xác định người trả lời duy nhất hoặc tự phát hiện phiếu lặp vì chưa có respondent_id.</p>
-<h3>Dữ liệu minh họa</h3><p>Dữ liệu được tạo cố định để thử thao tác, có 114 diễn giả và điểm 1–5. Mã 317 dùng làm lựa chọn ban đầu; điểm, thứ hạng và percentile được tính từ dữ liệu mô phỏng, không phải số liệu thật trong PDF. Tải CSV mẫu để xem cấu trúc và toàn bộ phiếu minh họa.</p>
-</div></dialog>
-</body></html>
+
+<dialog id="helpDialog">
+  <div class="dialog-head"><h2>Cách đọc &amp; quy tắc tính</h2><button id="closeHelp" class="quiet">Đóng ✕</button></div>
+  <div class="help-content">
+    <h3>Ánh xạ từ Chapter 3 sang dữ liệu hãng bay</h3>
+    <p>Speaker trong sách tương ứng với hãng bay. Bốn tiêu chí chấm speaker tương ứng với sáu tiêu chí Skytrax chấm 1–5: ghế ngồi, phục vụ trên khoang, đồ ăn và thức uống, giải trí, dịch vụ mặt đất, đáng đồng tiền. Số phiếu đánh giá của speaker tương ứng với số lượt chấm của hãng. Dữ liệu không có cột “review count”: mỗi dòng là một review, nên số lượt chấm được đếm khi gom theo hãng.</p>
+    <h3>Đọc biểu đồ</h3>
+    <p>Mỗi chấm xám là điểm trung bình của một hãng ở một tiêu chí. Trong jitter plot, vị trí ngang không mang ý nghĩa gì: chấm chỉ được dịch sang trái hoặc phải để bớt chồng lên nhau (Hình 3.8). Chấm xanh lớn ở giữa cột là hãng đang chọn. Dải nền là khoảng Q1–Q3, đường gạch là trung vị. Rê chuột lên một chấm để xem chi tiết, nhấn vào chấm để chọn hãng đó.</p>
+    <h3>Ba kiểu biểu đồ</h3>
+    <p>Jitter plot là thiết kế chính của chương. Unit histogram là cách thay thế ở Hình 3.14: điểm được gom vào các khoảng rộng 0,1 và chấm xếp hàng ngang, dễ đếm nhưng không thể hiện tứ phân vị. Box plot theo bình luận của Andy (Hình 3.16): hộp Q1–Q3, râu kéo tới quan sát xa nhất trong khoảng Q1 − 1,5·IQR đến Q3 + 1,5·IQR, các điểm ngoài khoảng đó được vẽ riêng.</p>
+    <h3>Ngưỡng số lượt chấm</h3>
+    <p>Ngưỡng áp dụng riêng cho từng tiêu chí. Một hãng chỉ xuất hiện ở cột “Giải trí” khi có ít nhất số lượt chấm giải trí theo ngưỡng. Lý do: nhiều review bỏ trống một số tiêu chí (giải trí thiếu 34%, dịch vụ mặt đất thiếu 39%), và hãng giá rẻ thường không có giải trí. Mục “Hãng đủ ngưỡng” đếm các hãng có tổng số review đạt ngưỡng. Sau khi lọc, mọi mốc, hạng và percentile được tính lại.</p>
+    <h3>Nhóm so sánh</h3>
+    <p>Bộ lọc hạng ghế, loại hành khách và năm áp dụng lên từng review trước khi tính trung bình. Ví dụ, chọn Business Class nghĩa là so sánh hạng thương gia của các hãng với nhau. Giá trị “Không rõ” gồm các review bỏ trống trường đó: 40% review không ghi loại hành khách.</p>
+    <h3>Trung vị, tứ phân vị, hạng, percentile</h3>
+    <p>Q1, trung vị và Q3 là phân vị 25%, 50%, 75% của điểm trung bình các hãng, tính bằng nội suy tuyến tính tại vị trí (N − 1)·p. Mỗi hãng là một quan sát: hãng nhiều review không được trọng số lớn hơn. Hạng = 1 + số hãng điểm cao hơn, đồng điểm cùng hạng (kiểu 1, 2, 2, 4). Percentile rank = 100 × (số hãng thấp hơn + 0,5 × số hãng đồng điểm) / N. Các phép tính dùng điểm chưa làm tròn.</p>
+    <h3>Vì sao trục không bắt đầu từ 0?</h3>
+    <p>Chấm mã hóa giá trị bằng vị trí, không bằng độ dài, nên trục không cần bắt đầu từ 0. Thang Skytrax bắt đầu từ 1. Bật “Trục bắt đầu từ 0” để thấy các chấm bị dồn lại như Hình 3.10.</p>
+    <h3>Giới hạn của dữ liệu</h3>
+    <p>Review do hành khách tự gửi lên Skytrax nên thiên lệch về những người rất hài lòng hoặc rất không hài lòng, và không đại diện cho toàn bộ hành khách. Năm lấy theo ngày đăng review. Dữ liệu đã bỏ dòng trống và 4.764 review trùng lặp hoàn toàn. Chi tiết ở data/processed/cleaning_report.txt.</p>
+  </div>
+</dialog>
+</body>
+</html>
