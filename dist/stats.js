@@ -1,23 +1,143 @@
-(function(root){
-'use strict';
-const criteria=[{key:'overall',label:'Overall',vi:'Đánh giá chung'},{key:'content',label:'Content',vi:'Nội dung'},{key:'presentation',label:'Speaker presentation',vi:'Cách trình bày'},{key:'relevance',label:'Relevance',vi:'Mức độ phù hợp'}];
-const mean=a=>a.reduce((s,v)=>s+v,0)/a.length;
-function quantile(values,p){if(!values.length)return null;const a=[...values].sort((x,y)=>x-y),i=(a.length-1)*p,l=Math.floor(i);return a[l]+(a[Math.ceil(i)]-a[l])*(i-l);}
-function hash(s){let h=2166136261;for(const ch of String(s)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return (h>>>0)/4294967296;}
-function demo(){let seed=3172026;function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}const rows=[];
-for(let j=0;j<114;j++){const id=String(j===83?317:201+j),n=j===83?46:2+Math.floor(Math.pow(rand(),1.7)*129),base=j===83?4.48:2.65+rand()*2.07;
-for(let i=0;i<n;i++){const row={speaker_id:id,speaker_name:`Diễn giả ${id}`},mood=(rand()-.5)*1.2;for(const c of criteria){const shift=c.key==='presentation'?.16:c.key==='relevance'?-.12:0;const value=Math.max(1,Math.min(5,base+mood+shift+(rand()-.5)*1.15));row[c.key]=Math.max(1,Math.min(5,Math.floor(value)+(rand()<value%1?1:0)));}rows.push(row);}}
-return rows;}
-function parseCSV(text){text=text.replace(/^\uFEFF/,'');if(text.length>12*1024*1024)throw Error('Tệp quá lớn. Giới hạn 12 MB.');const first=text.split(/\r?\n/)[0],delim=first.includes(';')&&!first.includes(',')?';':',';const result=[];let row=[],cell='',quoted=false;
-for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++;}else if(quoted)quoted=false;else if(cell==='')quoted=true;else throw Error('Dấu ngoặc kép không hợp lệ trong CSV.');}
-else if(ch===delim&&!quoted){row.push(cell);cell='';}else if((ch==='\n'||ch==='\r')&&!quoted){if(ch==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(x=>x.trim()!==''))result.push(row);row=[];cell='';}else cell+=ch;}
-if(quoted)throw Error('CSV có dấu ngoặc kép chưa đóng.');row.push(cell);if(row.some(x=>x.trim()!==''))result.push(row);
-if(result.length<2)throw Error('CSV cần hàng tiêu đề và ít nhất một lượt đánh giá.');const headers=result.shift().map(x=>x.trim().toLowerCase());
-if(new Set(headers).size!==headers.length)throw Error('CSV có tên cột trùng.');const required=['speaker_id',...criteria.map(c=>c.key)];for(const k of required)if(!headers.includes(k))throw Error(`Thiếu cột ${k}. Hãy tải CSV mẫu.`);
-if(result.length>50000)throw Error('Giới hạn 50.000 lượt đánh giá.');const names=new Map();return result.map((cells,index)=>{if(cells.length!==headers.length)throw Error(`Dòng ${index+2}: số cột không khớp.`);const obj=Object.fromEntries(headers.map((h,i)=>[h,cells[i].trim()]));const id=obj.speaker_id;if(!id||id.length>80)throw Error(`Dòng ${index+2}: mã diễn giả trống hoặc quá dài.`);const name=obj.speaker_name||id;if(name.length>120)throw Error(`Dòng ${index+2}: tên quá dài.`);if(names.has(id)&&names.get(id)!==name)throw Error(`Dòng ${index+2}: cùng mã ${id} nhưng khác tên.`);names.set(id,name);const record={speaker_id:id,speaker_name:name};for(const c of criteria){const v=obj[c.key];if(!/^[1-5](?:\.0+)?$/.test(v))throw Error(`Dòng ${index+2}, ${c.key}: cần điểm nguyên 1–5, không để trống. CSV này nhận từng phiếu, không nhận điểm trung bình.`);record[c.key]=Number(v);}return record;});}
-function aggregate(rows){const map=new Map();for(const row of rows){if(!map.has(row.speaker_id))map.set(row.speaker_id,{id:row.speaker_id,name:row.speaker_name,n:0,scores:Object.fromEntries(criteria.map(c=>[c.key,[]]))});const s=map.get(row.speaker_id);s.n++;for(const c of criteria)s.scores[c.key].push(row[c.key]);}return [...map.values()].map(s=>({...s,means:Object.fromEntries(criteria.map(c=>[c.key,mean(s.scores[c.key])]))})).sort((a,b)=>a.id.localeCompare(b.id,'vi',{numeric:true}));}
-function summary(group,key,id){const vals=group.map(s=>s.means[key]),s=group.find(x=>x.id===id);const q1=quantile(vals,.25),median=quantile(vals,.5),q3=quantile(vals,.75);if(!s)return {q1,median,q3,n:group.length};const v=s.means[key],eps=1e-10,less=vals.filter(x=>x<v-eps).length,equal=vals.filter(x=>Math.abs(x-v)<=eps).length,greater=vals.length-less-equal;
-return {q1,median,q3,iqr:q3-q1,n:vals.length,score:v,rank:greater+1,percentile:100*(less+.5*equal)/vals.length,less,equal,greater,delta:v-median};}
-function csv(rows){const quote=v=>'"'+String(v).replace(/"/g,'""')+'"';const headers=['speaker_id','speaker_name',...criteria.map(c=>c.key)];return '\uFEFF'+[headers.join(','),...rows.map(r=>headers.map(k=>quote(r[k])).join(','))].join('\r\n');}
-const api={criteria,mean,quantile,hash,demo,parseCSV,aggregate,summary,csv};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.DashboardStats=api;
-})(typeof globalThis!=='undefined'?globalThis:this);
+/* Lõi thống kê của dashboard: giải mã dữ liệu, tổng hợp theo hãng, phân vị, hạng, percentile.
+   Không phụ thuộc DOM, chạy được cả trong trình duyệt lẫn Node (tests/stats.test.cjs). */
+(function (root) {
+  'use strict';
+
+  // Sáu tiêu chí chấm 1–5 của Skytrax: đóng vai trò bốn tiêu chí chấm speaker trong Chapter 3.
+  const criteria = [
+    { key: 'seat_comfort', label: 'Seat comfort', vi: 'Ghế ngồi' },
+    { key: 'cabin_service', label: 'Cabin service', vi: 'Phục vụ trên khoang' },
+    { key: 'food_bev', label: 'Food & beverage', vi: 'Đồ ăn, thức uống' },
+    { key: 'entertainment', label: 'Entertainment', vi: 'Giải trí' },
+    { key: 'ground_service', label: 'Ground service', vi: 'Dịch vụ mặt đất' },
+    { key: 'value_for_money', label: 'Value for money', vi: 'Đáng đồng tiền' },
+  ];
+  // Hai chỉ số khác thang, chỉ dùng trong bảng và thẻ tóm tắt (không vẽ chung trục 1–5).
+  const extras = [
+    { key: 'overall', label: 'Overall /10', vi: 'Điểm tổng thể 1–10' },
+    { key: 'recommend', label: 'Recommend %', vi: 'Tỷ lệ giới thiệu' },
+  ];
+  const metrics = [...criteria, ...extras];
+
+  const mean = (a) => a.reduce((s, v) => s + v, 0) / a.length;
+
+  /** Phân vị nội suy tuyến tính tại vị trí (N-1)*p. */
+  function quantile(values, p) {
+    if (!values.length) return null;
+    const a = [...values].sort((x, y) => x - y);
+    const i = (a.length - 1) * p;
+    const lo = Math.floor(i);
+    return a[lo] + (a[Math.ceil(i)] - a[lo]) * (i - lo);
+  }
+
+  /** Số giả ngẫu nhiên cố định theo chuỗi, dùng làm độ lệch ngang (jitter) ổn định giữa các lần vẽ. */
+  function hash(s) {
+    let h = 2166136261;
+    for (const ch of String(s)) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+    return (h >>> 0) / 4294967296;
+  }
+
+  /** Giải mã chuỗi nén do scripts/prepare_data.py tạo thành các cột kiểu mảng số. */
+  function decode(payload) {
+    const W = payload.width, N = payload.rows.length / W, s = payload.rows;
+    if (!Number.isInteger(N)) throw Error('Dữ liệu nén bị hỏng.');
+    const cols = {
+      airline: new Uint8Array(N), cabin: new Uint8Array(N), traveller: new Uint8Array(N),
+      year: new Uint16Array(N), overall: new Uint8Array(N), recommend: new Uint8Array(N),
+      scores: criteria.map(() => new Uint8Array(N)),
+    };
+    for (let i = 0, o = 0; i < N; i++, o += W) {
+      cols.airline[i] = parseInt(s.substr(o, 2), 36);
+      cols.cabin[i] = +s[o + 2];
+      cols.traveller[i] = +s[o + 3];
+      cols.year[i] = payload.yearBase + parseInt(s[o + 4], 36);
+      for (let k = 0; k < criteria.length; k++) cols.scores[k][i] = +s[o + 5 + k];
+      cols.overall[i] = parseInt(s[o + 11], 36);
+      cols.recommend[i] = +s[o + 12]; // 0 thiếu, 1 no, 2 yes
+    }
+    return { ...payload, n: N, cols };
+  }
+
+  /** Mã hóa ngược một danh sách review (dùng cho kiểm thử). */
+  function encode(rows, airlines, yearBase = 2000) {
+    const b36 = (n, w) => n.toString(36).padStart(w, '0');
+    return {
+      width: 13, yearBase, airlines, cabins: ['Economy Class'], travellers: ['Solo Leisure'],
+      rows: rows.map((r) => b36(airlines.indexOf(r.airline), 2) + (r.cabin || 0) + (r.traveller || 0)
+        + b36((r.year || 2015) - yearBase, 1) + criteria.map((c) => r[c.key] || 0).join('')
+        + b36(r.overall || 0, 1) + (r.recommend === undefined ? 0 : r.recommend + 1)).join(''),
+    };
+  }
+
+  /** Lọc review theo nhóm đồng hạng (hạng ghế, loại khách, khoảng năm) rồi tổng hợp theo hãng. */
+  function aggregate(data, filter = {}) {
+    const { cabin = -1, traveller = -1, from = 0, to = 9999 } = filter;
+    const c = data.cols, K = criteria.length;
+    const acc = data.airlines.map((name) => ({
+      id: name, name, n: 0,
+      hist: criteria.map(() => [0, 0, 0, 0, 0, 0]),
+      overallSum: 0, overallN: 0, recYes: 0, recN: 0,
+    }));
+    for (let i = 0; i < data.n; i++) {
+      if (cabin >= 0 && c.cabin[i] !== cabin) continue;
+      if (traveller >= 0 && c.traveller[i] !== traveller) continue;
+      const y = c.year[i];
+      if (y < from || y > to) continue;
+      const a = acc[c.airline[i]];
+      a.n++;
+      for (let k = 0; k < K; k++) { const v = c.scores[k][i]; if (v) a.hist[k][v]++; }
+      if (c.overall[i]) { a.overallSum += c.overall[i]; a.overallN++; }
+      if (c.recommend[i]) { a.recN++; if (c.recommend[i] === 2) a.recYes++; }
+    }
+    return acc.filter((a) => a.n > 0).map((a) => {
+      const means = {}, counts = {}, hist = {};
+      criteria.forEach((cr, k) => {
+        const h = a.hist[k];
+        const n = h[1] + h[2] + h[3] + h[4] + h[5];
+        counts[cr.key] = n;
+        means[cr.key] = n ? (h[1] + 2 * h[2] + 3 * h[3] + 4 * h[4] + 5 * h[5]) / n : null;
+        hist[cr.key] = h.slice(1);
+      });
+      counts.overall = a.overallN;
+      means.overall = a.overallN ? a.overallSum / a.overallN : null;
+      counts.recommend = a.recN;
+      means.recommend = a.recN ? (100 * a.recYes) / a.recN : null;
+      return { id: a.id, name: a.name, n: a.n, means, counts, hist };
+    });
+  }
+
+  /** Hãng đủ điều kiện ở một chỉ số: có ít nhất `minimum` lượt chấm cho chính chỉ số đó. */
+  function eligible(airlines, key, minimum) {
+    return airlines.filter((a) => a.counts[key] > 0 && a.counts[key] >= minimum);
+  }
+
+  /** Mốc nhóm (Q1, trung vị, Q3) và vị trí của hãng `id` trong nhóm. */
+  function summary(group, key, id) {
+    const vals = group.map((s) => s.means[key]);
+    const q1 = quantile(vals, 0.25), median = quantile(vals, 0.5), q3 = quantile(vals, 0.75);
+    const s = group.find((x) => x.id === id);
+    if (!s) return { q1, median, q3, n: group.length };
+    const v = s.means[key], eps = 1e-10;
+    const less = vals.filter((x) => x < v - eps).length;
+    const equal = vals.filter((x) => Math.abs(x - v) <= eps).length;
+    const greater = vals.length - less - equal;
+    return {
+      q1, median, q3, iqr: q3 - q1, n: vals.length, score: v,
+      rank: greater + 1, percentile: (100 * (less + 0.5 * equal)) / vals.length,
+      less, equal, greater, delta: v - median,
+    };
+  }
+
+  /** Độ lệch chuẩn mẫu (n-1) tính từ histogram điểm 1–5. */
+  function histStats(h) {
+    const n = h.reduce((s, x) => s + x, 0);
+    if (!n) return { n, mean: null, sd: null };
+    const m = h.reduce((s, x, i) => s + x * (i + 1), 0) / n;
+    const ss = h.reduce((s, x, i) => s + x * (i + 1 - m) ** 2, 0);
+    return { n, mean: m, sd: n > 1 ? Math.sqrt(ss / (n - 1)) : null };
+  }
+
+  const api = { criteria, extras, metrics, mean, quantile, hash, decode, encode, aggregate, eligible, summary, histStats };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.DashboardStats = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);

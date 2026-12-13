@@ -1,72 +1,90 @@
-# Dashboard Chapter 3, chạy trên máy
+# Tái hiện Dashboard Chapter 3 với dữ liệu Skytrax
 
-Mở **Mo-Dashboard.cmd** để khởi động và mở trình duyệt. Nếu không có Python, mở trực tiếp `dist/index.html`. Không cần cài thư viện hoặc kết nối Internet; không sử dụng CDN.
+Tái hiện dashboard **Chapter 3 – Comparing Individual Performance with Peers** trong *The Big Book of Dashboards* (Wexler, Shaffer, Cotgreave). Bản gốc so sánh điểm của một speaker với các speaker khác ở cùng hội nghị. Bản này dùng dữ liệu thật **Skytrax Airline Reviews** để so sánh một hãng bay với 80 hãng còn lại.
 
-## Có thể làm gì?
+## Chạy dashboard
 
-- Chọn diễn giả theo mã, lọc số phản hồi tối thiểu.
-- Xem jitter plot hoặc box plot, điểm, trung vị và Q1–Q3 của bốn tiêu chí.
-- Rê chuột, dùng Tab/Enter hoặc nhấn chấm để xem và đổi lựa chọn.
-- Thay kích thước theo số phản hồi; đổi giữa toàn thang 1–5 và phạm vi 2–5.
-- Đọc thứ hạng, percentile, chênh lệch với trung vị trên nhóm sau lọc.
-- Xem phân bố điểm 1–5 và độ lệch chuẩn mẫu của riêng diễn giả.
-- Xem phân bố số phản hồi trước lọc và bảng đối chiếu, tìm kiếm, xuất bảng CSV.
-- Nhập CSV phản hồi thật từ máy, hoặc tải toàn bộ dữ liệu minh họa làm mẫu.
-
-## Dữ liệu minh họa
-
-114 diễn giả giả lập, tạo cố định bằng seed. Mã 317 là lựa chọn mặc định. **Điểm, thứ hạng và percentile được tính từ dữ liệu mô phỏng, không phải dữ liệu gốc trong PDF.** Đây là bản triển khai độc lập dựa trên ý tưởng Chapter 3 của *The Big Book of Dashboards*, không phải bản sao mã nguồn gốc.
-
-## CSV đầu vào
-
-Mỗi dòng = một phiếu phản hồi với bốn điểm nguyên 1–5:
-
-```csv
-speaker_id,speaker_name,overall,content,presentation,relevance
-A01,Diễn giả A,4,4,5,4
-A01,Diễn giả A,5,4,5,5
-B02,Diễn giả B,3,4,3,3
-```
-
-`speaker_name` có thể bỏ cột; nếu dùng phải nhất quán cho cùng ID. Hỗ trợ CSV UTF-8, dấu phẩy hoặc chấm phẩy, dấu ngoặc kép. Thiếu/sai dòng sẽ từ chối toàn bộ tệp và giữ dữ liệu hiện tại. Chưa có xử lý thiếu từng tiêu chí, trọng số, nhiều phiên cho một diễn giả hoặc phát hiện phiếu lặp. Giới hạn 12 MB, 50.000 phiếu. Bảng tổng hợp xuất ra không phải CSV phản hồi đầu vào.
-
-CSV chỉ được xử lý trong bộ nhớ trình duyệt, không gửi ra ngoài và không lưu lại qua lần tải trang. Cần nhập lại khi tải lại trang.
-
-## Quy ước thống kê
-
-- Nhóm tính chỉ số gồm diễn giả có số phiếu ≥ ngưỡng, bao gồm người được chọn nếu đủ điều kiện. Sau lọc, tính lại toàn bộ mốc và vị trí.
-- Giữ người được chọn khi bị loại, thông báo rõ và không hiển thị thứ hạng của họ.
-- Điểm trung bình tính trên phiếu trước làm tròn. Mỗi diễn giả là một đối tượng trong phân bố; không cho diễn giả nhiều phiếu trọng số lớn hơn khi tính phân vị nhóm.
-- Phân vị dùng nội suy tuyến tính ở vị trí `(N-1)*p`.
-- Hạng = 1 + số người cao điểm hơn, đồng hạng kiểu 1,2,2,4.
-- Percentile rank = `100 * (số người thấp điểm hơn + 0.5 * số người đồng điểm) / N`; sai số so sánh `1e-10`. Đây là quy ước công bố cho bản này, không xác nhận quy tắc của dashboard gốc. Khi N=1 thì percentile=50%.
-- Râu box plot kết thúc ở quan sát ngoài cùng trong hàng rào Q1−1.5IQR và Q3+1.5IQR.
-- Độ lệch chuẩn phản hồi là độ lệch chuẩn mẫu n−1, không xác định với một phiếu. Không phải khoảng tin cậy.
-- Nhóm >1.000 diễn giả tự chuyển sang box plot; bảng hiển thị 200 dòng đầu sau tìm kiếm, xuất CSV vẫn gồm toàn bộ nhóm sau lọc.
-- Nếu có điểm trung bình dưới 2, tự dùng toàn thang để không che mất dữ liệu.
-
-## Chạy bằng dòng lệnh
+Nhấp đúp **Mo-Dashboard.cmd**, hoặc chạy:
 
 ```powershell
 python serve.py
 ```
 
-Chỉ lắng nghe `127.0.0.1`, chọn cổng 8763–8773. Mở lại sẽ dùng lại server đang chạy của ứng dụng. Có thể bỏ qua server và mở HTML trực tiếp khi muốn chạy hoàn toàn dưới dạng tệp.
+Nếu máy không có Python, mở trực tiếp `dist/index.html`. Dashboard không cần cài thư viện, không cần Internet và không dùng CDN.
 
-## Tệp nguồn
+## Ánh xạ từ sách sang dữ liệu hãng bay
 
-- `dist/index.html`, `style.css`, `app.js`: giao diện và tương tác.
-- `dist/stats.js`: dữ liệu minh họa, thống kê và bộ đọc CSV.
-- `serve.py`: server thư viện chuẩn Python.
+| Chapter 3 (speaker hội nghị) | Bản này (hãng bay) |
+|---|---|
+| Speaker | Hãng bay (81 hãng) |
+| 4 tiêu chí chấm 1–5 | 6 tiêu chí Skytrax chấm 1–5: ghế ngồi, phục vụ trên khoang, đồ ăn và thức uống, giải trí, dịch vụ mặt đất, đáng đồng tiền |
+| Số phiếu đánh giá (response count) | Số lượt chấm của hãng, đếm khi gom theo hãng, vì mỗi dòng là một review |
+| Ô nhập speaker ID | Ô chọn hãng |
+| Lọc "minimum number of reviews" | Thanh trượt "Số lượt chấm tối thiểu", áp dụng riêng cho từng tiêu chí |
+| "Resize by response count" (Hình 3.3) | Công tắc "Kích thước theo số lượt chấm" |
+| Jitter plot + dải tứ phân vị + trung vị (Hình 3.1, 3.4) | Biểu đồ chính, kiểu "Jitter plot" |
+| Unit histogram (Hình 3.14) | Kiểu "Unit histogram" |
+| Box plot (Hình 3.9, 3.16) | Kiểu "Box plot + hãng chọn" |
+| Trục bắt đầu từ 0 (Hình 3.10) | Công tắc "Trục bắt đầu từ 0" để so sánh |
+| Tooltip khi rê chuột (Hình 3.2) | Tooltip: điểm, hạng, percentile, số lượt chấm |
+| Bảng KPI xếp hạng và percentile (Hình 3.5) | Bảng xếp hạng: sắp xếp theo cột, tìm kiếm, xuất CSV |
+| Histogram số phản hồi (Hình 3.7) | Panel "Số review mỗi hãng" |
 
-Không thay đổi PDF, PowerPoint hoặc dữ liệu thương mại điện tử trong kho hiện có.
+Bản này có thêm:
 
-## Kiểm tra dành cho người phát triển
+- **Nhóm so sánh**: lọc theo hạng ghế, loại hành khách và năm review. Ví dụ, chọn Business Class để so sánh hạng thương gia giữa các hãng.
+- **Phân bố điểm 1–5** của hãng chọn, đặt cạnh phân bố của toàn bộ review trong nhóm so sánh.
+- **Điểm tổng thể /10** và **tỷ lệ giới thiệu** chỉ hiển thị ở thẻ tóm tắt và trong bảng, không vẽ chung trục 1–5 vì khác thang đo.
 
-Kiểm tra phép tính và bộ đọc CSV bằng Node.js, không cần thư viện bổ sung:
+## Dữ liệu
+
+- Nguồn: Kaggle [efehandanisman/skytrax-airline-reviews](https://www.kaggle.com/datasets/efehandanisman/skytrax-airline-reviews), thu thập từ airlinequality.com vào mùa xuân 2019. Tệp `capstone_airline_reviews3.xlsx` gồm 131.895 dòng và 17 cột.
+- Làm sạch (`scripts/prepare_data.py`, nhật ký ở `data/processed/cleaning_report.txt`):
+  - Bỏ các dòng trống xen kẽ trong tệp gốc, còn 65.947 dòng.
+  - Bỏ 4.764 review trùng lặp hoàn toàn, còn **61.183 review của 81 hãng, 2002–2019**.
+  - Lấy năm từ `review_date` (dạng "8th May 2019").
+  - Điểm bỏ trống được giữ là thiếu, không điền giá trị. Mỗi tiêu chí đếm số lượt chấm riêng: giải trí thiếu 34%, dịch vụ mặt đất thiếu 39%.
+  - `cabin` và `traveller_type` bị thiếu được gán "Không rõ".
+- Tệp đầu ra:
+  - `dist/data.js`: dữ liệu nén khoảng 780 KB cho dashboard (13 ký tự cho mỗi review).
+  - `data/processed/reviews_clean.csv`: từng review đã làm sạch, bỏ cột văn bản tự do. Dùng được trong Tableau hoặc Power BI.
+  - `data/processed/airline_category_summary.csv`: bảng hãng × tiêu chí dạng long, gồm `avg_score`, `response_count`, `total_reviews`.
+
+Để chạy lại bước làm sạch: tải tệp xlsx về `data/raw/` (không commit vì nặng 24 MB), rồi chạy:
+
+```powershell
+python scripts/prepare_data.py
+```
+
+Script cần `pandas` và `openpyxl`.
+
+## Quy ước thống kê
+
+- Mỗi hãng là một quan sát trong phân bố: hãng nhiều review không được trọng số lớn hơn khi tính phân vị.
+- Ở mỗi tiêu chí, nhóm gồm các hãng có số lượt chấm ≥ ngưỡng. Hãng chọn dưới ngưỡng vẫn được vẽ bằng vòng nét đứt, nhưng không xếp hạng.
+- Phân vị dùng nội suy tuyến tính tại `(N-1)*p`. Hạng = 1 + số hãng điểm cao hơn (đồng hạng kiểu 1, 2, 2, 4).
+- Percentile rank = `100 × (số hãng thấp hơn + 0,5 × số hãng đồng điểm) / N`.
+- Box plot có râu tới quan sát xa nhất trong khoảng `[Q1 − 1,5·IQR, Q3 + 1,5·IQR]`.
+- Độ lệch chuẩn là độ lệch chuẩn mẫu (n − 1), tính từ histogram điểm 1–5.
+- Review trên Skytrax do hành khách tự gửi, nên không phải mẫu đại diện cho mọi hành khách.
+
+## Cấu trúc
+
+```
+dist/            index.html, style.css, app.js (giao diện), stats.js (thống kê), data.js (dữ liệu)
+scripts/         prepare_data.py: làm sạch và đóng gói dữ liệu
+data/processed/  CSV đã làm sạch và tổng hợp, nhật ký làm sạch
+data/raw/        tệp xlsx gốc (bị .gitignore bỏ qua)
+tests/           stats.test.cjs (Node), browser.test.cjs (Playwright, tùy chọn)
+serve.py         server tĩnh chỉ lắng nghe 127.0.0.1, cổng 8763–8773
+```
+
+## Kiểm tra
 
 ```powershell
 node tests/stats.test.cjs
 ```
 
-Kiểm tra trình duyệt ở `tests/browser.test.cjs` cần Playwright và trình duyệt tương ứng có sẵn. Khởi động server trước; mặc định kiểm tra `http://127.0.0.1:8763`. Có thể đặt `DASHBOARD_TEST_URL` để đổi địa chỉ, `DASHBOARD_BROWSER_CHANNEL=msedge` để dùng Edge, hoặc `PLAYWRIGHT_MODULE` để chỉ vị trí một bản Playwright đã cài. Các công cụ này chỉ phục vụ kiểm tra, không cần để sử dụng dashboard.
+Test này kiểm tra lõi thống kê và đối chiếu toàn bộ 486 ô hãng × tiêu chí mà dashboard tính với kết quả của pandas.
+
+`tests/browser.test.cjs` cần Playwright. Khởi động `python serve.py --no-open` trước khi chạy. Có thể đặt `DASHBOARD_TEST_URL`, `DASHBOARD_BROWSER_CHANNEL=msedge` hoặc `PLAYWRIGHT_MODULE` để đổi cấu hình.

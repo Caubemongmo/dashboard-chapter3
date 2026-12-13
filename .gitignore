@@ -8,3 +8,6 @@ node_modules/
 *.log
 test-results/
 playwright-report/
+
+# Dữ liệu gốc 24 MB: tải lại theo README
+data/raw/

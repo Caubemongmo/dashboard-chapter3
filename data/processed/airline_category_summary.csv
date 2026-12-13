@@ -1,0 +1,487 @@
+﻿airline,category,avg_score,response_count,total_reviews
+ANA All Nippon Airways,cabin_service,4.5412,364,473
+ANA All Nippon Airways,entertainment,3.8018,333,473
+ANA All Nippon Airways,food_bev,3.9721,358,473
+ANA All Nippon Airways,ground_service,4.3824,204,473
+ANA All Nippon Airways,seat_comfort,3.706,364,473
+ANA All Nippon Airways,value_for_money,3.9024,461,473
+Adria Airways,cabin_service,3.8125,48,85
+Adria Airways,entertainment,2.45,20,85
+Adria Airways,food_bev,2.9444,36,85
+Adria Airways,ground_service,3.4194,31,85
+Adria Airways,seat_comfort,3.6667,48,85
+Adria Airways,value_for_money,3.1129,62,85
+Aegean Airlines,cabin_service,4.2695,475,530
+Aegean Airlines,entertainment,2.7992,239,530
+Aegean Airlines,food_bev,3.8556,457,530
+Aegean Airlines,ground_service,3.85,300,530
+Aegean Airlines,seat_comfort,3.8414,473,530
+Aegean Airlines,value_for_money,3.8481,520,530
+Aer Lingus,cabin_service,3.6148,610,714
+Aer Lingus,entertainment,3.2145,345,714
+Aer Lingus,food_bev,3.1806,504,714
+Aer Lingus,ground_service,3.066,303,714
+Aer Lingus,seat_comfort,3.335,612,714
+Aer Lingus,value_for_money,3.3848,699,714
+Aeroflot Russian Airlines,cabin_service,3.5831,439,501
+Aeroflot Russian Airlines,entertainment,3.345,342,501
+Aeroflot Russian Airlines,food_bev,3.3877,423,501
+Aeroflot Russian Airlines,ground_service,2.8966,261,501
+Aeroflot Russian Airlines,seat_comfort,3.4023,440,501
+Aeroflot Russian Airlines,value_for_money,3.6328,482,501
+Aeromexico,cabin_service,3.0784,370,437
+Aeromexico,entertainment,2.732,291,437
+Aeromexico,food_bev,2.7471,348,437
+Aeromexico,ground_service,2.5593,295,437
+Aeromexico,seat_comfort,2.9315,365,437
+Aeromexico,value_for_money,2.7322,422,437
+Air Arabia,cabin_service,2.6154,52,80
+Air Arabia,entertainment,1.4583,24,80
+Air Arabia,food_bev,2.2121,33,80
+Air Arabia,ground_service,1.9231,52,80
+Air Arabia,seat_comfort,2.5849,53,80
+Air Arabia,value_for_money,2.4923,65,80
+Air Canada,cabin_service,2.9942,1214,1272
+Air Canada,entertainment,3.0294,1022,1272
+Air Canada,food_bev,2.5642,1074,1272
+Air Canada,ground_service,2.5813,812,1272
+Air Canada,seat_comfort,2.8007,1219,1272
+Air Canada,value_for_money,2.6288,1242,1272
+Air Canada rouge,cabin_service,2.6479,1014,1032
+Air Canada rouge,entertainment,1.6083,919,1032
+Air Canada rouge,food_bev,1.9896,965,1032
+Air Canada rouge,ground_service,2.7728,405,1032
+Air Canada rouge,seat_comfort,1.714,1014,1032
+Air Canada rouge,value_for_money,1.9184,1017,1032
+Air China,cabin_service,2.7398,638,676
+Air China,entertainment,2.2306,581,676
+Air China,food_bev,2.4152,619,676
+Air China,ground_service,2.1933,445,676
+Air China,seat_comfort,2.7825,639,676
+Air China,value_for_money,2.8694,651,676
+Air Europa,cabin_service,2.6615,257,341
+Air Europa,entertainment,1.9721,179,341
+Air Europa,food_bev,2.1627,209,341
+Air Europa,ground_service,2.1943,175,341
+Air Europa,seat_comfort,2.6078,255,341
+Air Europa,value_for_money,2.4924,331,341
+Air France,cabin_service,3.4492,886,928
+Air France,entertainment,3.1197,735,928
+Air France,food_bev,3.1958,848,928
+Air France,ground_service,3.0278,540,928
+Air France,seat_comfort,3.0349,888,928
+Air France,value_for_money,3.076,895,928
+Air India,cabin_service,3.0148,675,688
+Air India,entertainment,2.622,545,688
+Air India,food_bev,3.0323,650,688
+Air India,ground_service,2.6784,370,688
+Air India,seat_comfort,3.3467,672,688
+Air India,value_for_money,3.1534,678,688
+Air New Zealand,cabin_service,3.6865,587,608
+Air New Zealand,entertainment,3.5098,508,608
+Air New Zealand,food_bev,3.4108,538,608
+Air New Zealand,ground_service,3.25,300,608
+Air New Zealand,seat_comfort,3.3549,586,608
+Air New Zealand,value_for_money,3.216,588,608
+AirAsia,cabin_service,3.3304,572,626
+AirAsia,entertainment,1.5571,210,626
+AirAsia,food_bev,2.8883,394,626
+AirAsia,ground_service,2.8243,313,626
+AirAsia,seat_comfort,2.9791,573,626
+AirAsia,value_for_money,3.454,619,626
+Alaska Airlines,cabin_service,3.3883,497,583
+Alaska Airlines,entertainment,2.9041,292,583
+Alaska Airlines,food_bev,3.0349,401,583
+Alaska Airlines,ground_service,2.7339,342,583
+Alaska Airlines,seat_comfort,3.1162,499,583
+Alaska Airlines,value_for_money,2.9257,565,583
+Alitalia,cabin_service,2.9007,594,625
+Alitalia,entertainment,2.6093,407,625
+Alitalia,food_bev,2.6969,574,625
+Alitalia,ground_service,2.6352,307,625
+Alitalia,seat_comfort,2.9765,597,625
+Alitalia,value_for_money,2.9307,606,625
+American Airlines,cabin_service,2.3622,2692,2846
+American Airlines,entertainment,2.0617,1914,2846
+American Airlines,food_bev,2.0991,2149,2846
+American Airlines,ground_service,1.8262,2244,2846
+American Airlines,seat_comfort,2.2218,2692,2846
+American Airlines,value_for_money,1.9539,2756,2846
+Asiana Airlines,cabin_service,4.4541,381,444
+Asiana Airlines,entertainment,3.454,359,444
+Asiana Airlines,food_bev,4.1082,379,444
+Asiana Airlines,ground_service,3.9859,142,444
+Asiana Airlines,seat_comfort,4.0394,381,444
+Asiana Airlines,value_for_money,4.2019,431,444
+Austrian Airlines,cabin_service,3.5526,485,506
+Austrian Airlines,entertainment,2.9346,321,506
+Austrian Airlines,food_bev,3.3147,464,506
+Austrian Airlines,ground_service,3.0385,234,506
+Austrian Airlines,seat_comfort,3.1711,485,506
+Austrian Airlines,value_for_money,3.1761,494,506
+Avianca,cabin_service,3.1492,248,306
+Avianca,entertainment,3.3606,208,306
+Avianca,food_bev,2.8889,225,306
+Avianca,ground_service,2.3494,166,306
+Avianca,seat_comfort,3.2209,249,306
+Avianca,value_for_money,2.9259,297,306
+Bangkok Airways,cabin_service,4.215,293,355
+Bangkok Airways,entertainment,2.5,106,355
+Bangkok Airways,food_bev,3.8273,278,355
+Bangkok Airways,ground_service,3.6483,145,355
+Bangkok Airways,seat_comfort,3.628,293,355
+Bangkok Airways,value_for_money,3.7036,334,355
+British Airways,cabin_service,3.2686,2606,2731
+British Airways,entertainment,2.611,1946,2731
+British Airways,food_bev,2.7198,2455,2731
+British Airways,ground_service,2.8851,1950,2731
+British Airways,seat_comfort,2.9069,2611,2731
+British Airways,value_for_money,2.784,2643,2731
+Brussels Airlines,cabin_service,3.1424,344,421
+Brussels Airlines,entertainment,2.3669,169,421
+Brussels Airlines,food_bev,2.7804,255,421
+Brussels Airlines,ground_service,2.3175,211,421
+Brussels Airlines,seat_comfort,2.9592,343,421
+Brussels Airlines,value_for_money,2.7313,402,421
+Cathay Pacific Airways,cabin_service,3.8594,1152,1184
+Cathay Pacific Airways,entertainment,3.8792,1118,1184
+Cathay Pacific Airways,food_bev,3.4416,1139,1184
+Cathay Pacific Airways,ground_service,3.7159,718,1184
+Cathay Pacific Airways,seat_comfort,3.7541,1151,1184
+Cathay Pacific Airways,value_for_money,3.681,1160,1184
+China Eastern Airlines,cabin_service,2.9031,557,611
+China Eastern Airlines,entertainment,2.447,481,611
+China Eastern Airlines,food_bev,2.5919,544,611
+China Eastern Airlines,ground_service,2.317,306,611
+China Eastern Airlines,seat_comfort,3.0789,558,611
+China Eastern Airlines,value_for_money,3.1453,585,611
+China Southern Airlines,cabin_service,4.4017,1678,1719
+China Southern Airlines,entertainment,3.6785,1515,1719
+China Southern Airlines,food_bev,3.8163,1666,1719
+China Southern Airlines,ground_service,4.1589,1309,1719
+China Southern Airlines,seat_comfort,4.0292,1679,1719
+China Southern Airlines,value_for_money,4.2821,1684,1719
+Copa Airlines,cabin_service,3.125,160,217
+Copa Airlines,entertainment,2.3902,123,217
+Copa Airlines,food_bev,2.9097,144,217
+Copa Airlines,ground_service,2.5208,96,217
+Copa Airlines,seat_comfort,2.8931,159,217
+Copa Airlines,value_for_money,2.8905,210,217
+Delta Air Lines,cabin_service,3.113,1469,1535
+Delta Air Lines,entertainment,3.0669,1061,1535
+Delta Air Lines,food_bev,2.8483,1226,1535
+Delta Air Lines,ground_service,2.5673,1100,1535
+Delta Air Lines,seat_comfort,2.8444,1465,1535
+Delta Air Lines,value_for_money,2.6274,1484,1535
+EVA Air,cabin_service,4.3722,454,529
+EVA Air,entertainment,3.9072,431,529
+EVA Air,food_bev,3.8695,452,529
+EVA Air,ground_service,4.2455,224,529
+EVA Air,seat_comfort,4.1498,454,529
+EVA Air,value_for_money,4.184,511,529
+Egyptair,cabin_service,3.0287,244,329
+Egyptair,entertainment,2.4729,203,329
+Egyptair,food_bev,2.8703,239,329
+Egyptair,ground_service,2.6373,102,329
+Egyptair,seat_comfort,3.1967,244,329
+Egyptair,value_for_money,3.1269,323,329
+Emirates,cabin_service,3.2066,1704,1763
+Emirates,entertainment,4.0547,1645,1763
+Emirates,food_bev,3.2929,1666,1763
+Emirates,ground_service,3.1336,1130,1763
+Emirates,seat_comfort,3.4906,1704,1763
+Emirates,value_for_money,3.3207,1715,1763
+Ethiopian Airlines,cabin_service,3.2,375,420
+Ethiopian Airlines,entertainment,2.5757,337,420
+Ethiopian Airlines,food_bev,2.9451,364,420
+Ethiopian Airlines,ground_service,2.4378,217,420
+Ethiopian Airlines,seat_comfort,2.9597,372,420
+Ethiopian Airlines,value_for_money,2.9877,406,420
+Etihad Airways,cabin_service,2.88,1242,1283
+Etihad Airways,entertainment,3.0774,1189,1283
+Etihad Airways,food_bev,2.7204,1216,1283
+Etihad Airways,ground_service,2.4523,796,1283
+Etihad Airways,seat_comfort,2.7641,1242,1283
+Etihad Airways,value_for_money,2.7486,1257,1283
+Eurowings,cabin_service,2.5346,217,256
+Eurowings,entertainment,1.5362,69,256
+Eurowings,food_bev,1.9514,144,256
+Eurowings,ground_service,2.1289,225,256
+Eurowings,seat_comfort,2.53,217,256
+Eurowings,value_for_money,2.2797,236,256
+Finnair,cabin_service,3.5953,593,685
+Finnair,entertainment,2.7214,481,685
+Finnair,food_bev,2.9224,567,685
+Finnair,ground_service,2.8958,307,685
+Finnair,seat_comfort,3.0589,594,685
+Finnair,value_for_money,3.1905,651,685
+Frontier Airlines,cabin_service,2.0677,1506,1622
+Frontier Airlines,entertainment,1.5134,670,1622
+Frontier Airlines,food_bev,1.5711,858,1622
+Frontier Airlines,ground_service,1.5626,1198,1622
+Frontier Airlines,seat_comfort,1.8207,1489,1622
+Frontier Airlines,value_for_money,1.7533,1585,1622
+Garuda Indonesia,cabin_service,4.5595,731,744
+Garuda Indonesia,entertainment,3.7907,626,744
+Garuda Indonesia,food_bev,4.1015,719,744
+Garuda Indonesia,ground_service,4.0429,420,744
+Garuda Indonesia,seat_comfort,4.3434,731,744
+Garuda Indonesia,value_for_money,4.3261,733,744
+Germanwings,cabin_service,3.0652,92,144
+Germanwings,entertainment,1.3714,35,144
+Germanwings,food_bev,2.4658,73,144
+Germanwings,ground_service,2.7241,29,144
+Germanwings,seat_comfort,3.3043,92,144
+Germanwings,value_for_money,3.1102,127,144
+Gulf Air,cabin_service,3.4394,198,277
+Gulf Air,entertainment,2.6961,181,277
+Gulf Air,food_bev,3.3231,195,277
+Gulf Air,ground_service,2.8448,116,277
+Gulf Air,seat_comfort,3.2864,199,277
+Gulf Air,value_for_money,3.1749,263,277
+Iberia,cabin_service,3.0681,587,634
+Iberia,entertainment,2.8341,428,634
+Iberia,food_bev,2.8684,509,634
+Iberia,ground_service,2.5019,263,634
+Iberia,seat_comfort,3.0137,585,634
+Iberia,value_for_money,2.9207,593,634
+Icelandair,cabin_service,3.4264,394,518
+Icelandair,entertainment,3.1994,351,518
+Icelandair,food_bev,2.7143,329,518
+Icelandair,ground_service,2.4748,238,518
+Icelandair,seat_comfort,3.0641,390,518
+Icelandair,value_for_money,2.988,500,518
+IndiGo,cabin_service,3.7671,219,265
+IndiGo,entertainment,2.3077,52,265
+IndiGo,food_bev,3.1143,140,265
+IndiGo,ground_service,3.2065,155,265
+IndiGo,seat_comfort,3.3303,218,265
+IndiGo,value_for_money,3.6031,262,265
+Jetblue Airways,cabin_service,3.1408,561,642
+Jetblue Airways,entertainment,3.2137,454,642
+Jetblue Airways,food_bev,3.1512,463,642
+Jetblue Airways,ground_service,2.451,408,642
+Jetblue Airways,seat_comfort,3.2681,552,642
+Jetblue Airways,value_for_money,2.9046,608,642
+KLM Royal Dutch Airlines,cabin_service,3.8765,939,969
+KLM Royal Dutch Airlines,entertainment,3.3045,706,969
+KLM Royal Dutch Airlines,food_bev,3.4786,888,969
+KLM Royal Dutch Airlines,ground_service,3.2496,613,969
+KLM Royal Dutch Airlines,seat_comfort,3.3273,938,969
+KLM Royal Dutch Airlines,value_for_money,3.4464,943,969
+Korean Air,cabin_service,4.2656,448,496
+Korean Air,entertainment,3.8337,421,496
+Korean Air,food_bev,3.7306,438,496
+Korean Air,ground_service,3.7184,174,496
+Korean Air,seat_comfort,3.915,447,496
+Korean Air,value_for_money,3.9618,471,496
+Kuwait Airways,cabin_service,2.7789,199,270
+Kuwait Airways,entertainment,2.0829,181,270
+Kuwait Airways,food_bev,2.9526,190,270
+Kuwait Airways,ground_service,2.1957,138,270
+Kuwait Airways,seat_comfort,2.7286,199,270
+Kuwait Airways,value_for_money,2.7547,265,270
+LATAM Airlines,cabin_service,2.8571,210,227
+LATAM Airlines,entertainment,2.7605,167,227
+LATAM Airlines,food_bev,2.3652,178,227
+LATAM Airlines,ground_service,2.2103,214,227
+LATAM Airlines,seat_comfort,2.5714,210,227
+LATAM Airlines,value_for_money,2.2661,218,227
+LOT Polish Airlines,cabin_service,3.084,357,404
+LOT Polish Airlines,entertainment,2.3866,194,404
+LOT Polish Airlines,food_bev,2.7901,324,404
+LOT Polish Airlines,ground_service,2.6353,255,404
+LOT Polish Airlines,seat_comfort,3.1798,356,404
+LOT Polish Airlines,value_for_money,2.9695,394,404
+Lufthansa,cabin_service,3.9821,1340,1401
+Lufthansa,entertainment,3.5101,1041,1401
+Lufthansa,food_bev,3.5396,1312,1401
+Lufthansa,ground_service,3.3639,830,1401
+Lufthansa,seat_comfort,3.4136,1342,1401
+Lufthansa,value_for_money,3.5261,1361,1401
+Norwegian,cabin_service,3.2089,1029,1145
+Norwegian,entertainment,3.2295,732,1145
+Norwegian,food_bev,2.6801,722,1145
+Norwegian,ground_service,2.7419,709,1145
+Norwegian,seat_comfort,3.2231,1031,1145
+Norwegian,value_for_money,3.2518,1120,1145
+Pegasus Airlines,cabin_service,2.4656,262,296
+Pegasus Airlines,entertainment,1.5122,123,296
+Pegasus Airlines,food_bev,2.152,171,296
+Pegasus Airlines,ground_service,1.9444,162,296
+Pegasus Airlines,seat_comfort,2.3878,263,296
+Pegasus Airlines,value_for_money,2.6596,285,296
+Qantas Airways,cabin_service,3.7809,1301,1339
+Qantas Airways,entertainment,3.468,1203,1339
+Qantas Airways,food_bev,3.3359,1277,1339
+Qantas Airways,ground_service,3.4223,798,1339
+Qantas Airways,seat_comfort,3.4889,1301,1339
+Qantas Airways,value_for_money,3.3844,1311,1339
+QantasLink,cabin_service,4.0732,41,104
+QantasLink,entertainment,2.7143,7,104
+QantasLink,food_bev,3.5263,38,104
+QantasLink,ground_service,3.9143,35,104
+QantasLink,seat_comfort,3.561,41,104
+QantasLink,value_for_money,3.6883,77,104
+Qatar Airways,cabin_service,4.2605,1382,1430
+Qatar Airways,entertainment,3.9606,1321,1430
+Qatar Airways,food_bev,3.8634,1376,1430
+Qatar Airways,ground_service,3.8507,971,1430
+Qatar Airways,seat_comfort,3.9718,1383,1430
+Qatar Airways,value_for_money,4.0977,1392,1430
+Royal Air Maroc,cabin_service,3.0191,157,264
+Royal Air Maroc,entertainment,2.5086,116,264
+Royal Air Maroc,food_bev,2.9247,146,264
+Royal Air Maroc,ground_service,2.6346,104,264
+Royal Air Maroc,seat_comfort,3.0759,158,264
+Royal Air Maroc,value_for_money,2.4516,248,264
+Royal Jordanian Airlines,cabin_service,3.1308,214,263
+Royal Jordanian Airlines,entertainment,3.1407,199,263
+Royal Jordanian Airlines,food_bev,3.1818,209,263
+Royal Jordanian Airlines,ground_service,2.2547,106,263
+Royal Jordanian Airlines,seat_comfort,3.3598,214,263
+Royal Jordanian Airlines,value_for_money,3.2724,257,263
+Ryanair,cabin_service,2.938,1467,1550
+Ryanair,entertainment,1.1889,180,1550
+Ryanair,food_bev,2.462,803,1550
+Ryanair,ground_service,2.3583,921,1550
+Ryanair,seat_comfort,2.5646,1470,1550
+Ryanair,value_for_money,3.0332,1508,1550
+SAS Scandinavian,cabin_service,3.2808,584,610
+SAS Scandinavian,entertainment,2.3598,353,610
+SAS Scandinavian,food_bev,2.6496,508,610
+SAS Scandinavian,ground_service,2.7618,319,610
+SAS Scandinavian,seat_comfort,2.9675,585,610
+SAS Scandinavian,value_for_money,2.8486,588,610
+Saudi Arabian Airlines,cabin_service,2.9905,210,245
+Saudi Arabian Airlines,entertainment,2.6425,179,245
+Saudi Arabian Airlines,food_bev,3.0296,203,245
+Saudi Arabian Airlines,ground_service,2.3175,126,245
+Saudi Arabian Airlines,seat_comfort,3.2952,210,245
+Saudi Arabian Airlines,value_for_money,3.1653,242,245
+Singapore Airlines,cabin_service,4.1716,1014,1054
+Singapore Airlines,entertainment,3.9796,981,1054
+Singapore Airlines,food_bev,3.8724,1003,1054
+Singapore Airlines,ground_service,4.0112,626,1054
+Singapore Airlines,seat_comfort,3.8305,1015,1054
+Singapore Airlines,value_for_money,3.7951,1020,1054
+South African Airways,cabin_service,3.3758,314,394
+South African Airways,entertainment,2.9807,259,394
+South African Airways,food_bev,3.2774,310,394
+South African Airways,ground_service,2.88,125,394
+South African Airways,seat_comfort,3.2276,312,394
+South African Airways,value_for_money,3.0342,380,394
+Southwest Airlines,cabin_service,3.2933,815,909
+Southwest Airlines,entertainment,2.4563,252,909
+Southwest Airlines,food_bev,3.0157,637,909
+Southwest Airlines,ground_service,2.6648,537,909
+Southwest Airlines,seat_comfort,2.9355,806,909
+Southwest Airlines,value_for_money,3.0045,885,909
+Spirit Airlines,cabin_service,2.0872,2696,2871
+Spirit Airlines,entertainment,1.1697,1302,2871
+Spirit Airlines,food_bev,1.473,1630,2871
+Spirit Airlines,ground_service,1.7162,2061,2871
+Spirit Airlines,seat_comfort,1.7059,2696,2871
+Spirit Airlines,value_for_money,1.8407,2806,2871
+Sunwing Airlines,cabin_service,2.7038,557,594
+Sunwing Airlines,entertainment,2.0904,509,594
+Sunwing Airlines,food_bev,2.3194,526,594
+Sunwing Airlines,ground_service,1.9903,206,594
+Sunwing Airlines,seat_comfort,2.1201,558,594
+Sunwing Airlines,value_for_money,2.3363,568,594
+Swiss Intl Air Lines,cabin_service,3.758,686,711
+Swiss Intl Air Lines,entertainment,3.2087,508,711
+Swiss Intl Air Lines,food_bev,3.59,661,711
+Swiss Intl Air Lines,ground_service,3.3013,375,711
+Swiss Intl Air Lines,seat_comfort,3.419,685,711
+Swiss Intl Air Lines,value_for_money,3.4761,689,711
+TAP Portugal,cabin_service,2.9488,801,844
+TAP Portugal,entertainment,2.1247,489,844
+TAP Portugal,food_bev,2.7429,743,844
+TAP Portugal,ground_service,2.4286,462,844
+TAP Portugal,seat_comfort,2.8365,801,844
+TAP Portugal,value_for_money,2.6242,817,844
+TAROM Romanian,cabin_service,3.764,89,133
+TAROM Romanian,entertainment,2.3111,45,133
+TAROM Romanian,food_bev,3.8953,86,133
+TAROM Romanian,ground_service,3.2069,58,133
+TAROM Romanian,seat_comfort,3.5955,89,133
+TAROM Romanian,value_for_money,3.5818,110,133
+Thai Airways,cabin_service,3.7987,770,791
+Thai Airways,entertainment,3.4746,708,791
+Thai Airways,food_bev,3.5367,762,791
+Thai Airways,ground_service,3.6282,433,791
+Thai Airways,seat_comfort,3.6263,768,791
+Thai Airways,value_for_money,3.6585,776,791
+Thai Smile Airways,cabin_service,3.6809,47,48
+Thai Smile Airways,entertainment,3.0714,14,48
+Thai Smile Airways,food_bev,3.3784,37,48
+Thai Smile Airways,ground_service,3.234,47,48
+Thai Smile Airways,seat_comfort,3.2553,47,48
+Thai Smile Airways,value_for_money,3.4255,47,48
+Tunisair,cabin_service,2.8182,44,71
+Tunisair,entertainment,1.85,20,71
+Tunisair,food_bev,2.4419,43,71
+Tunisair,ground_service,2.28,25,71
+Tunisair,seat_comfort,3.1136,44,71
+Tunisair,value_for_money,3.0185,54,71
+Turkish Airlines,cabin_service,3.2348,1418,1478
+Turkish Airlines,entertainment,3.2887,1285,1478
+Turkish Airlines,food_bev,3.5356,1376,1478
+Turkish Airlines,ground_service,2.5055,993,1478
+Turkish Airlines,seat_comfort,3.148,1419,1478
+Turkish Airlines,value_for_money,3.1789,1442,1478
+Ukraine International,cabin_service,2.7757,263,306
+Ukraine International,entertainment,1.5102,147,306
+Ukraine International,food_bev,2.3,210,306
+Ukraine International,ground_service,2.1244,209,306
+Ukraine International,seat_comfort,2.4639,263,306
+Ukraine International,value_for_money,2.7825,285,306
+United Airlines,cabin_service,2.4335,2669,2774
+United Airlines,entertainment,2.1507,2031,2774
+United Airlines,food_bev,2.0658,2235,2774
+United Airlines,ground_service,2.0153,2028,2774
+United Airlines,seat_comfort,2.2213,2670,2774
+United Airlines,value_for_money,2.0339,2711,2774
+Virgin America,cabin_service,3.3404,235,310
+Virgin America,entertainment,3.7143,210,310
+Virgin America,food_bev,3.2462,199,310
+Virgin America,ground_service,2.6905,84,310
+Virgin America,seat_comfort,3.5,234,310
+Virgin America,value_for_money,3.4319,301,310
+Vueling Airlines,cabin_service,2.2581,806,962
+Vueling Airlines,entertainment,1.276,221,962
+Vueling Airlines,food_bev,1.9527,402,962
+Vueling Airlines,ground_service,1.7493,682,962
+Vueling Airlines,seat_comfort,2.063,809,962
+Vueling Airlines,value_for_money,2.1036,927,962
+WOW air,cabin_service,2.4682,519,578
+WOW air,entertainment,1.2465,215,578
+WOW air,food_bev,1.6345,290,578
+WOW air,ground_service,1.8637,521,578
+WOW air,seat_comfort,2.1,520,578
+WOW air,value_for_money,2.1103,553,578
+Wizz Air,cabin_service,2.5668,614,745
+Wizz Air,entertainment,1.3039,204,745
+Wizz Air,food_bev,2.1826,334,745
+Wizz Air,ground_service,1.883,487,745
+Wizz Air,seat_comfort,2.1814,612,745
+Wizz Air,value_for_money,2.468,735,745
+airBaltic,cabin_service,2.9487,117,181
+airBaltic,entertainment,1.275,40,181
+airBaltic,food_bev,2.481,79,181
+airBaltic,ground_service,2.3649,74,181
+airBaltic,seat_comfort,2.8621,116,181
+airBaltic,value_for_money,2.618,178,181
+easyJet,cabin_service,3.3828,977,1030
+easyJet,entertainment,1.3103,87,1030
+easyJet,food_bev,2.9277,595,1030
+easyJet,ground_service,2.5546,613,1030
+easyJet,seat_comfort,3.0164,977,1030
+easyJet,value_for_money,3.2809,1011,1030
+flydubai,cabin_service,2.5429,175,201
+flydubai,entertainment,1.9565,115,201
+flydubai,food_bev,2.1081,111,201
+flydubai,ground_service,1.9861,144,201
+flydubai,seat_comfort,2.3807,176,201
+flydubai,value_for_money,2.407,199,201

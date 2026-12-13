@@ -1,31 +1,77 @@
-const assert=require('node:assert/strict');
-const fs=require('node:fs');const path=require('node:path');
-const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-(async()=>{
- const out=path.resolve(__dirname,'../../tmp/dashboard-chapter3-qa');fs.mkdirSync(out,{recursive:true});
- const channel=process.env.DASHBOARD_BROWSER_CHANNEL;
- const browser=await chromium.launch({headless:true,...(channel?{channel}:{})});const page=await browser.newPage({viewport:{width:1440,height:1050}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
- await page.goto(process.env.DASHBOARD_TEST_URL||'http://127.0.0.1:8763',{waitUntil:'networkidle'});
- assert.equal(await page.locator('#speakerSelect option').count(),114);assert.equal(await page.inputValue('#speakerSelect'),'317');
- assert.match(await page.locator('#dataLabel').innerText(),/minh họa/);assert.equal(await page.locator('.metric').count(),4);
- const expected=await page.evaluate(()=>DashboardStats.aggregate(DashboardStats.demo()).filter(s=>s.n>=5).length);assert.equal(Number(await page.locator('#groupCount').innerText()),expected);
- await page.locator('circle[data-speaker="317"]').first().hover();await page.locator('#tooltip').waitFor({state:'visible'});assert.match(await page.locator('#tooltip').innerText(),/46/);
- await page.locator('#sizeByCount').check();assert.ok(await page.locator('circle').count()>100);
- await page.locator('#viewMode').selectOption('box');assert.match(await page.locator('#chartDescription').innerText(),/Hộp/);
- await page.locator('#minimum').fill('47');await page.locator('#minimum').dispatchEvent('input');assert.match(await page.locator('#selectionMessage').innerText(),/dưới ngưỡng/);assert.ok((await page.locator('.metric-meta').first().innerText()).includes('—'));
- await page.locator('#minimum').fill('150');await page.locator('#minimum').dispatchEvent('input');assert.equal(await page.locator('#groupCount').innerText(),'0');assert.ok(await page.locator('#emptyChart').isVisible());assert.equal(await page.locator('#mainChart').isVisible(),false);
- await page.locator('#reset').click();await page.locator('#detailCriterion').selectOption('presentation');assert.match(await page.locator('#agreementNote').innerText(),/Speaker presentation/);
- await page.locator('#tableSearch').fill('317');assert.equal(await page.locator('#rankingBody tr').count(),1);await page.locator('#tableSearch').fill('');
- await page.locator('#helpButton').click();assert.ok(await page.locator('#helpDialog').isVisible());await page.keyboard.press('Escape');
- await page.screenshot({path:path.join(out,'desktop.png'),fullPage:true});
- const csv='speaker_id,speaker_name,overall,content,presentation,relevance\nA,"Tên <script>alert(1)</script>",4,4,4,4\nA,"Tên <script>alert(1)</script>",4,4,4,4\nB,Diễn giả B,4,4,4,4\nC,Diễn giả C,2,2,2,2';
- await page.locator('#csvFile').setInputFiles({name:'valid.csv',mimeType:'text/csv',buffer:Buffer.from(csv)});assert.equal(await page.locator('#speakerSelect option').count(),3);assert.equal(await page.locator('#groupCount').innerText(),'3');assert.equal(await page.locator('#dataNotice').evaluate(el=>el.classList.contains('csv-loaded')),true);assert.equal(await page.locator('script:not([src])').count(),0);
- await page.locator('#speakerSelect').selectOption('A');assert.match(await page.locator('.metric-meta').first().innerText(),/66,7%/);
- await page.locator('#csvFile').setInputFiles({name:'bad.csv',mimeType:'text/csv',buffer:Buffer.from('speaker_id,overall,content,presentation,relevance\na,4,,5,4')});await page.waitForFunction(()=>document.querySelector('#status').textContent.includes('Không nhập'));assert.equal(await page.locator('#speakerSelect option').count(),3);
- const dl=page.waitForEvent('download');await page.locator('#exportButton').click();const download=await dl;assert.equal(download.suggestedFilename(),'speaker-summary.csv');
- await page.locator('#demoButton').click();assert.equal(await page.locator('#speakerSelect option').count(),114);assert.equal(await page.inputValue('#speakerSelect'),'317');
- await page.setViewportSize({width:390,height:844});await page.screenshot({path:path.join(out,'mobile.png'),fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
- const large='speaker_id,overall,content,presentation,relevance\n'+Array.from({length:1005},(_,i)=>`G${i},4,4,4,4`).join('\n');await page.locator('#csvFile').setInputFiles({name:'large.csv',mimeType:'text/csv',buffer:Buffer.from(large)});await page.waitForFunction(()=>document.querySelector('#groupCount').textContent.includes('1.005'));assert.match(await page.locator('#chartDescription').innerText(),/Hộp/);assert.equal(await page.locator('#rankingBody tr').count(),200);
- const offline=await browser.newPage();offline.on('pageerror',e=>errors.push(e.message));await offline.goto('file:///'+path.resolve(__dirname,'../dist/index.html').replace(/\\/g,'/'));assert.equal(await offline.locator('.metric').count(),4);assert.equal(await offline.inputValue('#speakerSelect'),'317');
- assert.deepEqual(errors,[]);await browser.close();fs.writeFileSync(path.join(out,'result.json'),JSON.stringify({status:'pass',consoleErrors:errors,checks:['demo','cohort threshold','ties','tooltip','resize','box plot','filtered selection','empty cohort','detail','search','help','valid CSV','invalid CSV retains data','HTML escaped','export','mobile','large cohort fallback','offline file opening']},null,2));console.log('Browser checks passed. Screenshots:',out);
-})().catch(e=>{console.error(e);process.exit(1)});
+// Kiểm tra giao diện bằng Playwright (tùy chọn, cần cài Playwright + trình duyệt).
+// Khởi động server trước: python serve.py --no-open ; rồi: node tests/browser.test.cjs
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
+
+(async () => {
+  const out = path.resolve(__dirname, '../test-results');
+  fs.mkdirSync(out, { recursive: true });
+  const channel = process.env.DASHBOARD_BROWSER_CHANNEL;
+  const browser = await chromium.launch({ headless: true, ...(channel ? { channel } : {}) });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 1050 } });
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(e.message));
+  await page.goto(process.env.DASHBOARD_TEST_URL || 'http://127.0.0.1:8763', { waitUntil: 'networkidle' });
+
+  // Mặc định: 81 hãng, Emirates, ngưỡng 10, sáu thẻ KPI
+  assert.equal(await page.locator('#airlineSelect option').count(), 81);
+  assert.equal(await page.inputValue('#airlineSelect'), 'Emirates');
+  assert.equal(await page.locator('#minimumValue').innerText(), '10');
+  assert.equal(await page.locator('.metric').count(), 6);
+  assert.match(await page.locator('#dataLabel').innerText(), /61\.183 review/);
+  assert.equal(await page.locator('#groupCount').innerText(), '81');
+
+  // Tooltip và chọn hãng bằng cách nhấn chấm
+  await page.locator('g.mark[aria-label^="Singapore Airlines, Ghế ngồi"]').hover();
+  await page.locator('#tooltip').waitFor({ state: 'visible' });
+  assert.match(await page.locator('#tooltip').innerText(), /Singapore Airlines/);
+  await page.locator('g.mark[aria-label^="Singapore Airlines, Ghế ngồi"]').click();
+  assert.equal(await page.inputValue('#airlineSelect'), 'Singapore Airlines');
+
+  // Ba kiểu biểu đồ
+  await page.locator('#viewMode').selectOption('unit');
+  assert.match(await page.locator('#chartDescription').innerText(), /khoảng rộng 0,1/);
+  await page.locator('#viewMode').selectOption('box');
+  assert.match(await page.locator('#chartDescription').innerText(), /Hộp/);
+
+  // Nhóm so sánh: First Class, ngưỡng cao làm hãng chọn bị loại ở vài tiêu chí
+  await page.locator('#cabinSelect').selectOption({ label: 'First Class' });
+  await page.locator('#minimum').fill('8');
+  await page.locator('#minimum').dispatchEvent('input');
+  assert.equal(await page.locator('#minimumValue').innerText(), '50');
+  assert.ok(Number(await page.locator('#groupCount').innerText()) < 81);
+
+  // Ngưỡng tối đa: không còn hãng nào
+  await page.locator('#minimum').fill('18');
+  await page.locator('#minimum').dispatchEvent('input');
+  assert.ok(await page.locator('#emptyChart').isVisible());
+
+  // Đặt lại, bảng, tìm kiếm, sắp xếp, xuất CSV
+  await page.locator('#reset').click();
+  assert.equal(await page.inputValue('#airlineSelect'), 'Emirates');
+  await page.locator('#tableSearch').fill('qatar');
+  assert.equal(await page.locator('#rankingBody tr').count(), 1);
+  await page.locator('#tableSearch').fill('');
+  await page.locator('th[data-sort="entertainment"]').click();
+  assert.match(await page.locator('#rankingBody tr').first().innerText(), /^1\s/);
+  const dl = page.waitForEvent('download');
+  await page.locator('#exportButton').click();
+  assert.equal((await dl).suggestedFilename(), 'airline-peer-summary.csv');
+
+  await page.locator('#helpButton').click();
+  assert.ok(await page.locator('#helpDialog').isVisible());
+  await page.keyboard.press('Escape');
+  await page.screenshot({ path: path.join(out, 'desktop.png'), fullPage: true });
+
+  // Mở trực tiếp tệp HTML, không cần server
+  const offline = await browser.newPage();
+  offline.on('pageerror', (e) => errors.push(e.message));
+  await offline.goto('file:///' + path.resolve(__dirname, '../dist/index.html').replace(/\\/g, '/'));
+  assert.equal(await offline.locator('.metric').count(), 6);
+
+  assert.deepEqual(errors, []);
+  await browser.close();
+  console.log('Browser checks passed. Screenshot:', out);
+})().catch((e) => { console.error(e); process.exit(1); });

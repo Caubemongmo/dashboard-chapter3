@@ -1,0 +1,18 @@
+Đọc tệp gốc: 131,895 dòng, 17 cột.
+Bỏ dòng trống hoàn toàn (tệp gốc xen kẽ dòng trống): còn 65,947 dòng.
+Bỏ 4,764 review trùng lặp hoàn toàn: còn 61,183 review.
+Bỏ 0 dòng thiếu tên hãng.
+Lấy năm từ review_date (vd "8th May 2019"); bỏ 0 dòng không đọc được năm.
+Tỷ lệ thiếu theo tiêu chí (giữ nguyên, không điền giá trị; mỗi tiêu chí đếm riêng số lượt chấm):
+  seat_comfort     thiếu   8.1%  (56,211 lượt chấm)
+  cabin_service    thiếu   8.1%  (56,240 lượt chấm)
+  food_bev         thiếu  21.0%  (48,341 lượt chấm)
+  entertainment    thiếu  34.2%  (40,230 lượt chấm)
+  ground_service   thiếu  39.2%  (37,169 lượt chấm)
+  value_for_money  thiếu   3.0%  (59,327 lượt chấm)
+  overall          thiếu   2.9%  (59,401 lượt chấm)
+  recommended      thiếu   2.3%  (59,761 lượt chấm)
+1,713 review không chấm tiêu chí nào (vẫn giữ vì có overall/recommended).
+Kết quả: 61,183 review, 81 hãng, năm 2002–2019.
+Ghi dist/data.js (779 KB).
+Ghi data/processed/reviews_clean.csv và airline_category_summary.csv (486 dòng).
