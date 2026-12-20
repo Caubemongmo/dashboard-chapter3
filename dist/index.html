@@ -11,135 +11,140 @@
 </head>
 <body>
 <header class="topbar">
-  <a class="brand" href="#"><span class="brand-mark">↗</span> AIRLINE PEER INSIGHTS</a>
-  <span class="topnote">Chapter 3 · Comparing Individual Performance with Peers · The Big Book of Dashboards</span>
-  <button class="quiet" id="helpButton">Cách đọc &amp; công thức</button>
+  <span class="brand"><span class="brand-mark" aria-hidden="true">✈</span> Airline Peer Insights</span>
+  <span class="topnote">Chapter 3 · Comparing Individual Performance with Peers</span>
+  <button class="ghost" id="helpButton">Cách đọc &amp; công thức</button>
 </header>
 
 <main>
-  <div class="intro">
+  <section class="intro">
     <div>
       <p class="eyebrow">SKYTRAX AIRLINE REVIEWS · <span id="yearSpan">2002–2019</span></p>
-      <h1>Một hãng bay đặt cạnh các hãng còn lại.</h1>
-      <p class="subtitle">Chọn một hãng để xem điểm trung bình của hãng ở từng tiêu chí, so với toàn bộ các hãng khác, cùng vị trí xếp hạng và số lượt đánh giá phía sau mỗi điểm.</p>
+      <h1>Một hãng bay đứng ở đâu so với các hãng khác?</h1>
+      <p class="lede" id="dataLabel">Đang tải dữ liệu…</p>
     </div>
-    <button class="secondary" id="fullscreen">Toàn màn hình</button>
-  </div>
+    <button class="ghost bordered" id="fullscreen">Toàn màn hình</button>
+  </section>
 
-  <div class="data-notice" id="dataNotice">
-    <span class="notice-dot"></span>
-    <span id="dataLabel">Đang tải dữ liệu…</span>
-  </div>
   <div id="status" class="status" role="status" aria-live="polite" hidden></div>
 
-  <section class="controls" aria-label="Tùy chọn tương tác">
+  <section class="card controls" aria-label="Tùy chọn">
     <div class="control-row">
       <div class="control airline-control">
-        <label for="airlineSelect">HÃNG ĐƯỢC CHỌN</label>
+        <label for="airlineSelect">Hãng đang xem</label>
         <select id="airlineSelect"></select>
       </div>
       <div class="control threshold-control">
-        <label for="minimum">SỐ LƯỢT CHẤM TỐI THIỂU <output id="minimumValue" for="minimum">10</output></label>
+        <label for="minimum">Số lượt chấm tối thiểu <output id="minimumValue" for="minimum">10</output></label>
         <input id="minimum" type="range" min="0" max="18" step="1" value="4">
         <div class="range-label"><span>1</span><span>2.000</span></div>
       </div>
-      <div class="control">
-        <label for="viewMode">KIỂU BIỂU ĐỒ</label>
-        <select id="viewMode">
-          <option value="jitter">Jitter plot (Hình 3.1)</option>
-          <option value="unit">Unit histogram (Hình 3.14)</option>
-          <option value="box">Box plot + hãng chọn (Hình 3.16)</option>
-        </select>
+      <div class="control mode-control">
+        <span class="label" id="modeLabel">Kiểu biểu đồ</span>
+        <div class="segmented" role="group" aria-labelledby="modeLabel">
+          <button data-mode="jitter" aria-pressed="true">Jitter</button>
+          <button data-mode="unit" aria-pressed="false">Unit histogram</button>
+          <button data-mode="box" aria-pressed="false">Box plot</button>
+        </div>
       </div>
       <div class="control toggles">
-        <label class="switch-label"><input type="checkbox" id="sizeByCount"><span>Kích thước theo số lượt chấm</span></label>
-        <label class="switch-label"><input type="checkbox" id="zeroAxis"><span>Trục bắt đầu từ 0 (Hình 3.10)</span></label>
+        <label><input type="checkbox" id="sizeByCount"> Cỡ chấm theo số lượt chấm</label>
+        <label><input type="checkbox" id="zeroAxis"> Trục bắt đầu từ 0</label>
       </div>
-      <button id="reset" class="reset-button" title="Đặt lại mọi lựa chọn">Đặt lại</button>
+      <button id="reset" class="ghost reset">Đặt lại</button>
     </div>
     <div class="control-row peer-row">
-      <p class="peer-title">NHÓM SO SÁNH<small>Lọc review trước khi tính điểm</small></p>
-      <div class="control">
-        <label for="cabinSelect">HẠNG GHẾ</label>
-        <select id="cabinSelect"></select>
-      </div>
-      <div class="control">
-        <label for="travellerSelect">LOẠI HÀNH KHÁCH</label>
-        <select id="travellerSelect"></select>
-      </div>
+      <p class="peer-title">Nhóm so sánh<small>lọc review trước khi tính điểm</small></p>
+      <div class="control"><label for="cabinSelect">Hạng ghế</label><select id="cabinSelect"></select></div>
+      <div class="control"><label for="travellerSelect">Loại hành khách</label><select id="travellerSelect"></select></div>
       <div class="control year-control">
-        <label for="yearFrom">NĂM ĐÁNH GIÁ</label>
-        <div class="year-pair"><select id="yearFrom" aria-label="Từ năm"></select><span>đến</span><select id="yearTo" aria-label="Đến năm"></select></div>
+        <label for="yearFrom">Năm đánh giá</label>
+        <div class="year-pair"><select id="yearFrom" aria-label="Từ năm"></select><span>→</span><select id="yearTo" aria-label="Đến năm"></select></div>
       </div>
     </div>
   </section>
 
-  <section class="summary-strip" aria-label="Tóm tắt nhóm">
-    <div><span>Đang so sánh</span><strong id="groupCount">—</strong><small>hãng đủ ngưỡng</small></div>
-    <div><span>Bị loại bởi ngưỡng</span><strong id="excludedCount">—</strong><small>hãng có ít review</small></div>
-    <div><span>Review của hãng chọn</span><strong id="selectedCount">—</strong><small>trong nhóm so sánh</small></div>
-    <div><span>Điểm tổng thể</span><strong id="selectedOverall">—</strong><small>/ 10</small></div>
-    <div><span>Giới thiệu hãng</span><strong id="selectedRecommend">—</strong><small>số review chọn “yes”</small></div>
-    <div class="summary-caption"><p id="selectionMessage"></p></div>
+  <section class="card profile" aria-label="Tóm tắt hãng đang xem">
+    <div class="profile-text">
+      <p class="eyebrow">HÃNG ĐANG XEM</p>
+      <h2 id="profileName">—</h2>
+      <p id="profileSentence" class="profile-sentence"></p>
+      <div id="profileChips" class="chips"></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Số review</span><strong id="kpiReviews">—</strong><small id="kpiReviewsNote">trong nhóm so sánh</small></div>
+      <div class="kpi"><span>Điểm tổng thể</span><strong id="kpiOverall">—</strong><small id="kpiOverallCI">/ 10</small></div>
+      <div class="kpi"><span>Khuyên dùng hãng</span><strong id="kpiRecommend">—</strong><small id="kpiRecommendCI">review chọn “yes”</small></div>
+      <div class="kpi"><span>So với</span><strong id="kpiPeers">—</strong><small id="kpiPeersNote">hãng đủ ngưỡng</small></div>
+    </div>
   </section>
 
-  <section class="chart-panel">
-    <div class="section-heading">
+  <section class="card">
+    <div class="card-head">
       <div>
-        <h2>Điểm trung bình theo tiêu chí, hãng chọn so với các hãng khác</h2>
-        <p id="chartDescription">Mỗi chấm là điểm trung bình (thang 1–5) của một hãng ở một tiêu chí.</p>
+        <h2><span class="step">1</span>Vị trí của hãng ở từng tiêu chí</h2>
+        <p id="chartDescription">Mỗi chấm xám là điểm trung bình của một hãng. Chấm xanh là hãng đang xem, vạch dọc qua chấm là khoảng tin cậy 95%.</p>
       </div>
-      <div class="legend">
-        <span><i class="blue-dot"></i><b id="legendSelected">Hãng chọn</b></span>
-        <span><i class="gray-dot"></i>Các hãng khác</span>
-        <span><i class="median-line"></i>Trung vị</span>
-        <span><i class="quartile-swatch"></i>Q1–Q3</span>
+      <div class="legend" aria-hidden="true">
+        <span><svg width="26" height="18"><line x1="13" y1="1" x2="13" y2="17" stroke="#0f4a96" stroke-width="2"/><line x1="9" y1="1" x2="17" y2="1" stroke="#0f4a96" stroke-width="2"/><line x1="9" y1="17" x2="17" y2="17" stroke="#0f4a96" stroke-width="2"/><circle cx="13" cy="9" r="5.5" fill="#1f6fd1" stroke="#fff" stroke-width="1.5"/></svg><b id="legendSelected">Hãng chọn</b> ± CI 95%</span>
+        <span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="#a7b2c1"/></svg>Hãng khác</span>
+        <span><svg width="22" height="12"><rect x="0" y="1" width="22" height="10" fill="#e6eefa"/><line x1="0" y1="6" x2="22" y2="6" stroke="#5b7aa3" stroke-width="1.5" stroke-dasharray="4 3"/></svg>Q1–Q3 và trung vị</span>
       </div>
     </div>
     <div id="chartWrap" class="chart-wrap">
-      <svg id="mainChart" role="img" aria-label="Biểu đồ so sánh điểm trung bình của các hãng qua sáu tiêu chí"></svg>
+      <svg id="mainChart" role="img" aria-label="Điểm trung bình của các hãng qua sáu tiêu chí"></svg>
       <div id="emptyChart" class="empty" hidden>Không có hãng nào đạt ngưỡng. Hãy giảm số lượt chấm tối thiểu hoặc nới nhóm so sánh.</div>
     </div>
-    <div id="metricCards" class="metric-grid"></div>
-    <p class="chart-footnote" id="chartFootnote"></p>
+    <div id="metricCards" class="scorecards"></div>
+    <p class="footnote" id="chartFootnote"></p>
   </section>
 
-  <div class="details-grid">
-    <section class="panel">
-      <div class="section-heading">
-        <div>
-          <p class="eyebrow">PHÍA SAU ĐIỂM TRUNG BÌNH</p>
-          <h2>Phân bố điểm 1–5</h2>
-          <p>Tỷ lệ lượt chấm của hãng chọn (xanh) so với toàn bộ review trong nhóm so sánh (xám).</p>
-        </div>
-        <select id="detailCriterion" aria-label="Tiêu chí xem phân bố"></select>
+  <section class="card">
+    <div class="card-head">
+      <div>
+        <h2><span class="step">2</span>Điểm đáng tin đến đâu? Điểm theo số lượt chấm</h2>
+        <p>Hãng có ít lượt chấm thì điểm dao động mạnh hơn. Vùng phễu là phạm vi điểm có thể xuất hiện chỉ do ngẫu nhiên khi một hãng ngang mức trung bình chung. Hãng nằm ngoài phễu khác trung bình một cách rõ ràng.</p>
       </div>
-      <div id="responseDistribution"></div>
-      <p id="agreementNote" class="supporting-note"></p>
-    </section>
-    <section class="panel">
-      <div class="section-heading">
+      <select id="funnelCriterion" aria-label="Tiêu chí của biểu đồ phễu"></select>
+    </div>
+    <div class="chart-wrap"><svg id="funnelChart" role="img" aria-label="Biểu đồ phễu: điểm trung bình theo số lượt chấm"></svg></div>
+    <p class="footnote" id="funnelNote"></p>
+  </section>
+
+  <div class="grid-2">
+    <section class="card">
+      <div class="card-head">
         <div>
-          <p class="eyebrow">BỐI CẢNH SỐ LƯỢNG REVIEW (HÌNH 3.7)</p>
+          <h2><span class="step">3</span>Phía sau điểm trung bình</h2>
+          <p>Tỷ lệ lượt chấm từ 1 đến 5 điểm. Phần đỏ ở bên trái đường giữa là đánh giá thấp, phần xanh bên phải là đánh giá cao.</p>
+        </div>
+      </div>
+      <div class="likert-legend" aria-hidden="true">
+        <span><i style="background:#c8423b"></i>1</span><span><i style="background:#ee9d93"></i>2</span><span><i style="background:#d9dde3"></i>3</span><span><i style="background:#8dbcf0"></i>4</span><span><i style="background:#1f6fd1"></i>5 điểm</span>
+      </div>
+      <div id="likert"></div>
+    </section>
+    <section class="card">
+      <div class="card-head">
+        <div>
           <h2>Số review mỗi hãng</h2>
-          <p>Histogram số hãng theo số review trong nhóm so sánh, trước khi áp ngưỡng. Thanh xanh chứa hãng chọn.</p>
+          <p>Số hãng theo số review trong nhóm so sánh (Hình 3.7). Thanh xanh chứa hãng đang xem.</p>
         </div>
       </div>
       <div id="countDistribution"></div>
     </section>
   </div>
 
-  <section class="panel ranking-panel">
-    <div class="section-heading">
+  <section class="card">
+    <div class="card-head">
       <div>
-        <p class="eyebrow">KPI TABLE (HÌNH 3.5)</p>
-        <h2>Bảng xếp hạng và percentile</h2>
+        <h2><span class="step">4</span>Bảng xếp hạng</h2>
         <p id="tableCaption"></p>
       </div>
       <div class="table-tools">
         <input id="tableSearch" placeholder="Tìm hãng…" aria-label="Tìm hãng trong bảng">
         <select id="sortCriterion" aria-label="Chỉ số sắp xếp"></select>
-        <button class="secondary" id="exportButton">Xuất bảng CSV</button>
+        <button class="ghost bordered" id="exportButton">Xuất CSV</button>
       </div>
     </div>
     <div class="table-scroll">
@@ -148,11 +153,11 @@
         <tbody id="rankingBody"></tbody>
       </table>
     </div>
-    <p id="tableEmpty" class="supporting-note" hidden>Không có hãng phù hợp.</p>
+    <p id="tableEmpty" class="footnote" hidden>Không có hãng phù hợp.</p>
   </section>
 
   <footer>
-    Tái hiện dashboard Chapter 3, <em>The Big Book of Dashboards</em> (Wexler, Shaffer, Cotgreave), bản gốc của Steve Wexler, Data Revelations.<br>
+    Tái hiện dashboard Chapter 3 trong <em>The Big Book of Dashboards</em> (Wexler, Shaffer, Cotgreave); bản gốc của Steve Wexler, Data Revelations.<br>
     Dữ liệu: Skytrax Airline Reviews, thu thập từ airlinequality.com mùa xuân 2019 (Kaggle: efehandanisman/skytrax-airline-reviews). Review do hành khách tự gửi, không phải mẫu ngẫu nhiên.
   </footer>
 </main>
@@ -160,24 +165,22 @@
 <div id="tooltip" class="tooltip" role="tooltip" hidden></div>
 
 <dialog id="helpDialog">
-  <div class="dialog-head"><h2>Cách đọc &amp; quy tắc tính</h2><button id="closeHelp" class="quiet">Đóng ✕</button></div>
+  <div class="dialog-head"><h2>Cách đọc &amp; quy tắc tính</h2><button id="closeHelp" class="ghost">Đóng ✕</button></div>
   <div class="help-content">
     <h3>Ánh xạ từ Chapter 3 sang dữ liệu hãng bay</h3>
-    <p>Speaker trong sách tương ứng với hãng bay. Bốn tiêu chí chấm speaker tương ứng với sáu tiêu chí Skytrax chấm 1–5: ghế ngồi, phục vụ trên khoang, đồ ăn và thức uống, giải trí, dịch vụ mặt đất, đáng đồng tiền. Số phiếu đánh giá của speaker tương ứng với số lượt chấm của hãng. Dữ liệu không có cột “review count”: mỗi dòng là một review, nên số lượt chấm được đếm khi gom theo hãng.</p>
-    <h3>Đọc biểu đồ</h3>
-    <p>Mỗi chấm xám là điểm trung bình của một hãng ở một tiêu chí. Trong jitter plot, vị trí ngang không mang ý nghĩa gì: chấm chỉ được dịch sang trái hoặc phải để bớt chồng lên nhau (Hình 3.8). Chấm xanh lớn ở giữa cột là hãng đang chọn. Dải nền là khoảng Q1–Q3, đường gạch là trung vị. Rê chuột lên một chấm để xem chi tiết, nhấn vào chấm để chọn hãng đó.</p>
-    <h3>Ba kiểu biểu đồ</h3>
-    <p>Jitter plot là thiết kế chính của chương. Unit histogram là cách thay thế ở Hình 3.14: điểm được gom vào các khoảng rộng 0,1 và chấm xếp hàng ngang, dễ đếm nhưng không thể hiện tứ phân vị. Box plot theo bình luận của Andy (Hình 3.16): hộp Q1–Q3, râu kéo tới quan sát xa nhất trong khoảng Q1 − 1,5·IQR đến Q3 + 1,5·IQR, các điểm ngoài khoảng đó được vẽ riêng.</p>
+    <p>Speaker trong sách tương ứng với hãng bay. Bốn tiêu chí chấm speaker tương ứng với sáu tiêu chí Skytrax chấm 1–5. Số phiếu của speaker tương ứng với số lượt chấm của hãng. Dữ liệu không có cột “review count”: mỗi dòng là một review, nên số lượt chấm được đếm khi gom theo hãng.</p>
+    <h3>1 · Vị trí của hãng ở từng tiêu chí</h3>
+    <p>Mỗi chấm xám là điểm trung bình của một hãng ở một tiêu chí. Trong jitter plot, vị trí ngang không mang ý nghĩa gì: chấm chỉ được dịch ngang để bớt chồng lên nhau (Hình 3.8). Dải nền là khoảng Q1–Q3, tức nửa giữa của các hãng; đường gạch là trung vị. Rê chuột lên một chấm để xem chi tiết và khoảng tin cậy của hãng đó, nhấn vào chấm để chọn hãng. Unit histogram (Hình 3.14) gom điểm vào các khoảng rộng 0,1. Box plot (Hình 3.16) có râu kéo tới 1,5·IQR.</p>
+    <h3>Khoảng tin cậy 95%</h3>
+    <p>Điểm trung bình của một hãng chỉ là ước lượng từ những người đã viết review. Khoảng tin cậy 95% cho biết phạm vi hợp lý của điểm “thật” nếu số lượt chấm lớn hơn. Công thức: trung bình ± t<sub>0,975; n−1</sub> × s / √n, trong đó s là độ lệch chuẩn mẫu của các lượt chấm và n là số lượt chấm. Nhiều lượt chấm thì khoảng hẹp, ít lượt chấm thì khoảng rộng. Tỷ lệ khuyên dùng dùng khoảng Wilson. Thẻ dưới biểu đồ ghi “Cao hơn trung vị” khi cả khoảng tin cậy nằm trên trung vị các hãng, “Thấp hơn trung vị” khi cả khoảng nằm dưới, và “Ngang trung vị” khi khoảng chứa trung vị.</p>
+    <h3>2 · Biểu đồ phễu</h3>
+    <p>Trục ngang là số lượt chấm (thang log), trục dọc là điểm trung bình. Đường giữa là trung bình của mọi lượt chấm trong nhóm so sánh. Hai đường phễu là trung bình chung ± 1,96 và ± 3,09 lần σ/√n, với σ là độ lệch chuẩn của mọi lượt chấm. Một hãng thực chất ngang mức chung sẽ rơi vào phễu 95% trong khoảng 95% trường hợp. Với hàng trăm lượt chấm, phễu rất hẹp, nên phần lớn hãng nằm ngoài: khác biệt giữa các hãng là thật, không phải do ngẫu nhiên.</p>
     <h3>Ngưỡng số lượt chấm</h3>
-    <p>Ngưỡng áp dụng riêng cho từng tiêu chí. Một hãng chỉ xuất hiện ở cột “Giải trí” khi có ít nhất số lượt chấm giải trí theo ngưỡng. Lý do: nhiều review bỏ trống một số tiêu chí (giải trí thiếu 34%, dịch vụ mặt đất thiếu 39%), và hãng giá rẻ thường không có giải trí. Mục “Hãng đủ ngưỡng” đếm các hãng có tổng số review đạt ngưỡng. Sau khi lọc, mọi mốc, hạng và percentile được tính lại.</p>
-    <h3>Nhóm so sánh</h3>
-    <p>Bộ lọc hạng ghế, loại hành khách và năm áp dụng lên từng review trước khi tính trung bình. Ví dụ, chọn Business Class nghĩa là so sánh hạng thương gia của các hãng với nhau. Giá trị “Không rõ” gồm các review bỏ trống trường đó: 40% review không ghi loại hành khách.</p>
-    <h3>Trung vị, tứ phân vị, hạng, percentile</h3>
-    <p>Q1, trung vị và Q3 là phân vị 25%, 50%, 75% của điểm trung bình các hãng, tính bằng nội suy tuyến tính tại vị trí (N − 1)·p. Mỗi hãng là một quan sát: hãng nhiều review không được trọng số lớn hơn. Hạng = 1 + số hãng điểm cao hơn, đồng điểm cùng hạng (kiểu 1, 2, 2, 4). Percentile rank = 100 × (số hãng thấp hơn + 0,5 × số hãng đồng điểm) / N. Các phép tính dùng điểm chưa làm tròn.</p>
-    <h3>Vì sao trục không bắt đầu từ 0?</h3>
-    <p>Chấm mã hóa giá trị bằng vị trí, không bằng độ dài, nên trục không cần bắt đầu từ 0. Thang Skytrax bắt đầu từ 1. Bật “Trục bắt đầu từ 0” để thấy các chấm bị dồn lại như Hình 3.10.</p>
+    <p>Ngưỡng áp dụng riêng cho từng tiêu chí: một hãng chỉ xuất hiện ở cột “Giải trí” khi có đủ số lượt chấm giải trí. Lý do: nhiều review bỏ trống một số tiêu chí (giải trí thiếu 34%, dịch vụ mặt đất thiếu 39%). Hãng đang xem nếu dưới ngưỡng vẫn được vẽ bằng vòng nét đứt, nhưng không xếp hạng.</p>
+    <h3>Trung vị, hạng, percentile</h3>
+    <p>Q1, trung vị và Q3 là phân vị 25%, 50%, 75% của điểm trung bình các hãng, tính bằng nội suy tuyến tính tại vị trí (N − 1)·p. Mỗi hãng là một quan sát. Hạng = 1 + số hãng điểm cao hơn. Percentile = 100 × (số hãng thấp hơn + 0,5 × số hãng đồng điểm) / N.</p>
     <h3>Giới hạn của dữ liệu</h3>
-    <p>Review do hành khách tự gửi lên Skytrax nên thiên lệch về những người rất hài lòng hoặc rất không hài lòng, và không đại diện cho toàn bộ hành khách. Năm lấy theo ngày đăng review. Dữ liệu đã bỏ dòng trống và 4.764 review trùng lặp hoàn toàn. Chi tiết ở data/processed/cleaning_report.txt.</p>
+    <p>Review do hành khách tự gửi lên Skytrax nên không đại diện cho mọi hành khách. Khoảng tin cậy chỉ phản ánh sai số do số lượt chấm có hạn, không sửa được thiên lệch chọn mẫu. Dữ liệu đã bỏ dòng trống và 4.764 review trùng lặp; chi tiết ở data/processed/cleaning_report.txt.</p>
   </div>
 </dialog>
 </body>

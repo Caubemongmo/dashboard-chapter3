@@ -15,33 +15,42 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto(process.env.DASHBOARD_TEST_URL || 'http://127.0.0.1:8763', { waitUntil: 'networkidle' });
 
-  // Mặc định: 81 hãng, Emirates, ngưỡng 10, sáu thẻ KPI
+  // Mặc định: 81 hãng, Emirates, ngưỡng 10, sáu thẻ điểm có CI 95%
   assert.equal(await page.locator('#airlineSelect option').count(), 81);
   assert.equal(await page.inputValue('#airlineSelect'), 'Emirates');
   assert.equal(await page.locator('#minimumValue').innerText(), '10');
-  assert.equal(await page.locator('.metric').count(), 6);
+  assert.equal(await page.locator('.score').count(), 6);
+  assert.match(await page.locator('.score-ci').first().innerText(), /CI 95%: \d,\d\d–\d,\d\d/);
   assert.match(await page.locator('#dataLabel').innerText(), /61\.183 review/);
-  assert.equal(await page.locator('#groupCount').innerText(), '81');
+  assert.equal(await page.locator('#kpiPeers').innerText(), '80');
+  assert.match(await page.locator('#profileSentence').innerText(), /giải trí/);
 
-  // Tooltip và chọn hãng bằng cách nhấn chấm
-  await page.locator('g.mark[aria-label^="Singapore Airlines, Ghế ngồi"]').hover();
+  // Tooltip có CI và chọn hãng bằng cách nhấn chấm
+  const mark = page.locator('#mainChart g.mark[aria-label^="Singapore Airlines, Ghế ngồi"]');
+  await mark.hover();
   await page.locator('#tooltip').waitFor({ state: 'visible' });
-  assert.match(await page.locator('#tooltip').innerText(), /Singapore Airlines/);
-  await page.locator('g.mark[aria-label^="Singapore Airlines, Ghế ngồi"]').click();
+  assert.match(await page.locator('#tooltip').innerText(), /CI 95%/);
+  await mark.click();
   assert.equal(await page.inputValue('#airlineSelect'), 'Singapore Airlines');
 
   // Ba kiểu biểu đồ
-  await page.locator('#viewMode').selectOption('unit');
-  assert.match(await page.locator('#chartDescription').innerText(), /khoảng rộng 0,1/);
-  await page.locator('#viewMode').selectOption('box');
+  await page.locator('.segmented button[data-mode="unit"]').click();
+  assert.match(await page.locator('#chartDescription').innerText(), /khoảng điểm rộng 0,1/);
+  await page.locator('.segmented button[data-mode="box"]').click();
   assert.match(await page.locator('#chartDescription').innerText(), /Hộp/);
 
-  // Nhóm so sánh: First Class, ngưỡng cao làm hãng chọn bị loại ở vài tiêu chí
+  // Biểu đồ phễu và Likert
+  assert.ok(await page.locator('#funnelChart polygon').count() === 1);
+  await page.locator('#funnelCriterion').selectOption('entertainment');
+  assert.match(await page.locator('#funnelNote').innerText(), /^Giải trí/);
+  assert.equal(await page.locator('.likert-group').count(), 6);
+
+  // Nhóm so sánh: First Class, ngưỡng 50
   await page.locator('#cabinSelect').selectOption({ label: 'First Class' });
   await page.locator('#minimum').fill('8');
   await page.locator('#minimum').dispatchEvent('input');
   assert.equal(await page.locator('#minimumValue').innerText(), '50');
-  assert.ok(Number(await page.locator('#groupCount').innerText()) < 81);
+  assert.ok(Number(await page.locator('#kpiPeers').innerText()) < 80);
 
   // Ngưỡng tối đa: không còn hãng nào
   await page.locator('#minimum').fill('18');
@@ -55,7 +64,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   assert.equal(await page.locator('#rankingBody tr').count(), 1);
   await page.locator('#tableSearch').fill('');
   await page.locator('th[data-sort="entertainment"]').click();
-  assert.match(await page.locator('#rankingBody tr').first().innerText(), /^1\s/);
+  assert.match(await page.locator('#rankingBody tr').first().innerText(), /^1\s+Emirates/);
   const dl = page.waitForEvent('download');
   await page.locator('#exportButton').click();
   assert.equal((await dl).suggestedFilename(), 'airline-peer-summary.csv');
@@ -69,7 +78,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_MODULE || 'playwright');
   const offline = await browser.newPage();
   offline.on('pageerror', (e) => errors.push(e.message));
   await offline.goto('file:///' + path.resolve(__dirname, '../dist/index.html').replace(/\\/g, '/'));
-  assert.equal(await offline.locator('.metric').count(), 6);
+  assert.equal(await offline.locator('.score').count(), 6);
 
   assert.deepEqual(errors, []);
   await browser.close();

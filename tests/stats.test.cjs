@@ -49,6 +49,16 @@ const hs = S.histStats([0, 0, 1, 0, 1]);
 assert.equal(hs.mean, 4); assert.equal(hs.sd, Math.SQRT2);
 assert.equal(S.histStats([0, 0, 0, 0, 1]).sd, null);
 
+// Khoảng tin cậy 95% (giá trị tham chiếu tính bằng scipy)
+const near = (a, b, tol = 1e-4) => assert.ok(Math.abs(a - b) < tol, `${a} ≠ ${b}`);
+near(S.t975(5), 2.5705818); near(S.t975(30), 2.0422725); near(S.t975(1000), 1.9623391);
+const ci = S.meanCI([10, 20, 30, 25, 15]);
+near(ci.lo, 2.9117353); near(ci.hi, 3.3882647);
+assert.equal(S.meanCI([0, 0, 0, 1, 0]).lo, null, 'một lượt chấm thì không có CI');
+const w = S.wilson(30, 50);
+near(w.lo, 46.181438, 1e-3); near(w.hi, 72.391610, 1e-3);
+assert.ok(A.ci.seat_comfort.lo === null || A.ci.seat_comfort.lo >= 1);
+
 // Dữ liệu thật: khớp với data/processed/airline_category_summary.csv do pandas tính
 require('../dist/data.js');
 const real = S.decode(globalThis.SKYTRAX_DATA);

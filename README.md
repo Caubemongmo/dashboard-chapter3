@@ -21,20 +21,32 @@ Nếu máy không có Python, mở trực tiếp `dist/index.html`. Dashboard kh
 | Số phiếu đánh giá (response count) | Số lượt chấm của hãng, đếm khi gom theo hãng, vì mỗi dòng là một review |
 | Ô nhập speaker ID | Ô chọn hãng |
 | Lọc "minimum number of reviews" | Thanh trượt "Số lượt chấm tối thiểu", áp dụng riêng cho từng tiêu chí |
-| "Resize by response count" (Hình 3.3) | Công tắc "Kích thước theo số lượt chấm" |
-| Jitter plot + dải tứ phân vị + trung vị (Hình 3.1, 3.4) | Biểu đồ chính, kiểu "Jitter plot" |
-| Unit histogram (Hình 3.14) | Kiểu "Unit histogram" |
-| Box plot (Hình 3.9, 3.16) | Kiểu "Box plot + hãng chọn" |
+| "Resize by response count" (Hình 3.3) | Công tắc "Cỡ chấm theo số lượt chấm" |
+| Jitter plot + dải tứ phân vị + trung vị (Hình 3.1, 3.4) | Phần 1, kiểu "Jitter" |
+| Unit histogram (Hình 3.14) | Phần 1, kiểu "Unit histogram" |
+| Box plot (Hình 3.9, 3.16) | Phần 1, kiểu "Box plot" |
 | Trục bắt đầu từ 0 (Hình 3.10) | Công tắc "Trục bắt đầu từ 0" để so sánh |
-| Tooltip khi rê chuột (Hình 3.2) | Tooltip: điểm, hạng, percentile, số lượt chấm |
-| Bảng KPI xếp hạng và percentile (Hình 3.5) | Bảng xếp hạng: sắp xếp theo cột, tìm kiếm, xuất CSV |
+| Tooltip khi rê chuột (Hình 3.2) | Tooltip: điểm, CI 95%, hạng, percentile, số lượt chấm |
+| Bảng KPI xếp hạng và percentile (Hình 3.5) | Thẻ điểm dưới biểu đồ, và bảng xếp hạng ở phần 4 |
 | Histogram số phản hồi (Hình 3.7) | Panel "Số review mỗi hãng" |
 
-Bản này có thêm:
+## Bố cục
 
-- **Nhóm so sánh**: lọc theo hạng ghế, loại hành khách và năm review. Ví dụ, chọn Business Class để so sánh hạng thương gia giữa các hãng.
-- **Phân bố điểm 1–5** của hãng chọn, đặt cạnh phân bố của toàn bộ review trong nhóm so sánh.
-- **Điểm tổng thể /10** và **tỷ lệ giới thiệu** chỉ hiển thị ở thẻ tóm tắt và trong bảng, không vẽ chung trục 1–5 vì khác thang đo.
+1. **Hồ sơ hãng đang xem**: một câu nhận xét tự động (tiêu chí mạnh nhất và yếu nhất), số tiêu chí cao hơn, ngang hoặc thấp hơn trung vị, cùng 4 KPI: số review, điểm tổng thể /10, tỷ lệ khuyên dùng, số hãng so sánh.
+2. **Phần 1 · Vị trí của hãng ở từng tiêu chí**: jitter plot như trong sách. Hãng đang xem có vạch **khoảng tin cậy 95%** và nhãn điểm, hạng ghi thẳng trên biểu đồ. Rê chuột lên hãng khác thì hiện CI của hãng đó. Dưới mỗi cột là thẻ điểm gồm điểm, CI, hạng, thanh percentile và kết luận so với trung vị.
+3. **Phần 2 · Biểu đồ phễu (funnel plot)**: điểm trung bình theo số lượt chấm (trục log), kèm giới hạn 95% và 99,8% quanh trung bình chung. Biểu đồ cho thấy hãng ít lượt chấm thì điểm kém chắc chắn hơn, và hãng nào khác trung bình chung một cách rõ ràng.
+4. **Phần 3 · Phía sau điểm trung bình**: thanh Likert phân kỳ cho cả 6 tiêu chí. Mỗi tiêu chí có một thanh của hãng đang xem và một thanh của mọi review trong nhóm, để thấy điều mà con số trung bình che đi.
+5. **Phần 4 · Bảng xếp hạng**: thêm cột CI 95% của chỉ số đang dùng để xếp.
+
+Ngoài ra còn **bộ lọc nhóm so sánh** theo hạng ghế, loại hành khách và năm review. Ví dụ, chọn First Class: mỗi hãng chỉ còn vài chục lượt chấm nên CI rộng ra rõ rệt, và nhiều hãng chuyển sang "ngang trung vị".
+
+## Khoảng tin cậy 95%
+
+- Điểm 1–5 và điểm tổng thể /10: `trung bình ± t(0,975; n−1) × s / √n`, với `s` là độ lệch chuẩn mẫu của các lượt chấm. Giá trị t: tra bảng khi n−1 ≤ 10, dùng khai triển Cornish–Fisher khi lớn hơn (sai lệch < 2·10⁻⁴ so với scipy). CI được cắt trong thang điểm.
+- Tỷ lệ khuyên dùng: khoảng Wilson.
+- Kết luận trên thẻ điểm: "Cao hơn trung vị" khi cả CI nằm trên trung vị các hãng, "Thấp hơn trung vị" khi cả CI nằm dưới, và "Ngang trung vị" khi CI chứa trung vị.
+- Biểu đồ phễu: `TB chung ± z·σ/√n`, với z = 1,96 (95%) và 3,09 (99,8%); σ là độ lệch chuẩn của mọi lượt chấm trong nhóm so sánh.
+- CI chỉ phản ánh sai số do số lượt chấm có hạn. Nó không sửa được thiên lệch do review Skytrax là mẫu tự chọn.
 
 ## Dữ liệu
 
@@ -85,6 +97,6 @@ serve.py         server tĩnh chỉ lắng nghe 127.0.0.1, cổng 8763–8773
 node tests/stats.test.cjs
 ```
 
-Test này kiểm tra lõi thống kê và đối chiếu toàn bộ 486 ô hãng × tiêu chí mà dashboard tính với kết quả của pandas.
+Test này kiểm tra lõi thống kê (cả khoảng tin cậy, so với giá trị tính bằng scipy) và đối chiếu toàn bộ 486 ô hãng × tiêu chí mà dashboard tính với kết quả của pandas.
 
 `tests/browser.test.cjs` cần Playwright. Khởi động `python serve.py --no-open` trước khi chạy. Có thể đặt `DASHBOARD_TEST_URL`, `DASHBOARD_BROWSER_CHANNEL=msedge` hoặc `PLAYWRIGHT_MODULE` để đổi cấu hình.
