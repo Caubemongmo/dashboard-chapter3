@@ -5,17 +5,17 @@
 
   // Sáu tiêu chí chấm 1–5 của Skytrax: đóng vai trò bốn tiêu chí chấm speaker trong Chapter 3.
   const criteria = [
-    { key: 'seat_comfort', label: 'Seat comfort', vi: 'Ghế ngồi' },
-    { key: 'cabin_service', label: 'Cabin service', vi: 'Phục vụ trên khoang' },
-    { key: 'food_bev', label: 'Food & beverage', vi: 'Đồ ăn, thức uống' },
-    { key: 'entertainment', label: 'Entertainment', vi: 'Giải trí' },
-    { key: 'ground_service', label: 'Ground service', vi: 'Dịch vụ mặt đất' },
-    { key: 'value_for_money', label: 'Value for money', vi: 'Đáng đồng tiền' },
+    { key: 'seat_comfort', label: 'Seat comfort', vi: 'Ghế ngồi', short: 'Ghế ngồi' },
+    { key: 'cabin_service', label: 'Cabin service', vi: 'Phục vụ trên khoang', short: 'Phục vụ' },
+    { key: 'food_bev', label: 'Food & beverage', vi: 'Đồ ăn, thức uống', short: 'Đồ ăn' },
+    { key: 'entertainment', label: 'Entertainment', vi: 'Giải trí', short: 'Giải trí' },
+    { key: 'ground_service', label: 'Ground service', vi: 'Dịch vụ mặt đất', short: 'Mặt đất' },
+    { key: 'value_for_money', label: 'Value for money', vi: 'Đáng đồng tiền', short: 'Đáng tiền' },
   ];
   // Hai chỉ số khác thang, chỉ dùng trong bảng và thẻ tóm tắt (không vẽ chung trục 1–5).
   const extras = [
-    { key: 'overall', label: 'Overall /10', vi: 'Điểm tổng thể 1–10' },
-    { key: 'recommend', label: 'Recommend %', vi: 'Tỷ lệ giới thiệu' },
+    { key: 'overall', label: 'Overall', vi: 'Điểm tổng thể', short: 'Tổng thể /10' },
+    { key: 'recommend', label: 'Recommended', vi: 'Tỷ lệ khuyên dùng', short: 'Khuyên dùng' },
   ];
   const metrics = [...criteria, ...extras];
 
@@ -69,6 +69,36 @@
     };
   }
 
+  /** Phân vị 97,5% của phân phối t Student với df bậc tự do (dùng cho CI 95% hai phía). */
+  function t975(df) {
+    if (!(df >= 1)) return null;
+    const exact = [12.706205, 4.302653, 3.182446, 2.776445, 2.570582, 2.446912, 2.364624, 2.306004, 2.262157, 2.228139];
+    if (df <= 10) return exact[Math.floor(df) - 1];
+    const z = 1.959964, z3 = z ** 3, z5 = z ** 5, z7 = z ** 7;
+    // Khai triển Cornish–Fisher, sai lệch so với giá trị chính xác < 2e-4 khi df > 10
+    return z + (z3 + z) / (4 * df) + (5 * z5 + 16 * z3 + 3 * z) / (96 * df ** 2)
+      + (3 * z7 + 19 * z5 + 17 * z3 - 15 * z) / (384 * df ** 3);
+  }
+
+  /** CI 95% cho trung bình, tính từ histogram điểm (h[i] = số lượt chấm i+1 điểm).
+      Không có CI khi chỉ có một lượt chấm hoặc mọi lượt chấm bằng nhau: mẫu không cho biết độ phân tán,
+      và một khoảng rộng bằng 0 sẽ bị đọc nhầm là chắc chắn tuyệt đối. */
+  function meanCI(h, min = 1, max = h.length) {
+    const st = histStats(h);
+    if (!st.sd) return { ...st, lo: null, hi: null, half: null };
+    const half = (t975(st.n - 1) * st.sd) / Math.sqrt(st.n);
+    return { ...st, half, lo: Math.max(min, st.mean - half), hi: Math.min(max, st.mean + half) };
+  }
+
+  /** Khoảng Wilson 95% cho tỷ lệ yes/n, trả về theo phần trăm. */
+  function wilson(yes, n) {
+    if (!n) return { lo: null, hi: null };
+    const z = 1.959964, p = yes / n, d = 1 + (z * z) / n;
+    const center = (p + (z * z) / (2 * n)) / d;
+    const half = (z * Math.sqrt((p * (1 - p)) / n + (z * z) / (4 * n * n))) / d;
+    return { lo: 100 * Math.max(0, center - half), hi: 100 * Math.min(1, center + half) };
+  }
+
   /** Lọc review theo nhóm đồng hạng (hạng ghế, loại khách, khoảng năm) rồi tổng hợp theo hãng. */
   function aggregate(data, filter = {}) {
     const { cabin = -1, traveller = -1, from = 0, to = 9999 } = filter;
@@ -76,7 +106,7 @@
     const acc = data.airlines.map((name) => ({
       id: name, name, n: 0,
       hist: criteria.map(() => [0, 0, 0, 0, 0, 0]),
-      overallSum: 0, overallN: 0, recYes: 0, recN: 0,
+      overallHist: new Array(11).fill(0), recYes: 0, recN: 0,
     }));
     for (let i = 0; i < data.n; i++) {
       if (cabin >= 0 && c.cabin[i] !== cabin) continue;
@@ -86,23 +116,24 @@
       const a = acc[c.airline[i]];
       a.n++;
       for (let k = 0; k < K; k++) { const v = c.scores[k][i]; if (v) a.hist[k][v]++; }
-      if (c.overall[i]) { a.overallSum += c.overall[i]; a.overallN++; }
+      if (c.overall[i]) a.overallHist[c.overall[i]]++;
       if (c.recommend[i]) { a.recN++; if (c.recommend[i] === 2) a.recYes++; }
     }
     return acc.filter((a) => a.n > 0).map((a) => {
-      const means = {}, counts = {}, hist = {};
+      const means = {}, counts = {}, hist = {}, ci = {};
       criteria.forEach((cr, k) => {
-        const h = a.hist[k];
-        const n = h[1] + h[2] + h[3] + h[4] + h[5];
-        counts[cr.key] = n;
-        means[cr.key] = n ? (h[1] + 2 * h[2] + 3 * h[3] + 4 * h[4] + 5 * h[5]) / n : null;
-        hist[cr.key] = h.slice(1);
+        const h = a.hist[k].slice(1), m = meanCI(h, 1, 5);
+        hist[cr.key] = h;
+        counts[cr.key] = m.n;
+        means[cr.key] = m.mean;
+        ci[cr.key] = { lo: m.lo, hi: m.hi };
       });
-      counts.overall = a.overallN;
-      means.overall = a.overallN ? a.overallSum / a.overallN : null;
+      const o = meanCI(a.overallHist.slice(1), 1, 10);
+      counts.overall = o.n; means.overall = o.mean; ci.overall = { lo: o.lo, hi: o.hi };
       counts.recommend = a.recN;
       means.recommend = a.recN ? (100 * a.recYes) / a.recN : null;
-      return { id: a.id, name: a.name, n: a.n, means, counts, hist };
+      ci.recommend = wilson(a.recYes, a.recN);
+      return { id: a.id, name: a.name, n: a.n, means, counts, hist, ci };
     });
   }
 
@@ -128,6 +159,14 @@
     };
   }
 
+  /** So CI 95% của một hãng với trung vị nhóm (st lấy từ summary).
+      'up' / 'down': cả khoảng nằm trên / dưới trung vị. 'mid': khoảng chứa trung vị, tức chưa đủ bằng chứng
+      là khác, không có nghĩa là bằng nhau. 'none': không có CI, hoặc không có hãng khác để so. */
+  function verdict(ci, st) {
+    if (!ci || ci.lo === null || st.n < 2) return 'none';
+    return ci.lo > st.median ? 'up' : ci.hi < st.median ? 'down' : 'mid';
+  }
+
   /** Độ lệch chuẩn mẫu (n-1) tính từ histogram điểm 1–5. */
   function histStats(h) {
     const n = h.reduce((s, x) => s + x, 0);
@@ -137,7 +176,7 @@
     return { n, mean: m, sd: n > 1 ? Math.sqrt(ss / (n - 1)) : null };
   }
 
-  const api = { criteria, extras, metrics, mean, quantile, hash, decode, encode, aggregate, eligible, summary, histStats };
+  const api = { criteria, extras, metrics, mean, quantile, hash, decode, encode, aggregate, eligible, summary, verdict, histStats, t975, meanCI, wilson };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DashboardStats = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);

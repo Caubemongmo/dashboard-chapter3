@@ -96,7 +96,12 @@ def main() -> None:
     for col in CATEGORIES + ['overall', 'recommended']:
         note(f'  {col:<16} thiếu {df[col].isna().mean():6.1%}  ({df[col].notna().sum():,} lượt chấm)')
     no_category = df[CATEGORIES].isna().all(axis=1).sum()
-    note(f'{no_category:,} review không chấm tiêu chí nào (vẫn giữ vì có overall/recommended).')
+    no_score = df[CATEGORIES + ['overall', 'recommended']].isna().all(axis=1).sum()
+    note(f'{no_category:,} review không chấm tiêu chí nào: {no_category - no_score:,} vẫn có overall hoặc recommended, '
+         f'{no_score:,} không có điểm nào (chỉ được tính vào số review).')
+    text = df['customer_review'].astype(str).str.replace(r'^.*?\|\s*', '', regex=True).str.lower().str.split().str.join(' ')
+    repeated = df.assign(text=text)[text.str.len() > 60].duplicated(['airline', 'text']).sum()
+    note(f'{repeated:,} review cùng hãng, cùng nội dung nhưng khác ngày, người viết hoặc điểm: giữ lại vì quá ít để đổi kết quả.')
 
     df = df.sort_values(['airline', 'review_date'], ascending=[True, False]).reset_index(drop=True)
     airlines = sorted(df['airline'].unique(), key=str.casefold)
