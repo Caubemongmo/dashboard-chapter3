@@ -5,17 +5,17 @@
 
   // Sáu tiêu chí chấm 1–5 của Skytrax: đóng vai trò bốn tiêu chí chấm speaker trong Chapter 3.
   const criteria = [
-    { key: 'seat_comfort', label: 'Seat comfort', vi: 'Ghế ngồi' },
-    { key: 'cabin_service', label: 'Cabin service', vi: 'Phục vụ trên khoang' },
-    { key: 'food_bev', label: 'Food & beverage', vi: 'Đồ ăn, thức uống' },
-    { key: 'entertainment', label: 'Entertainment', vi: 'Giải trí' },
-    { key: 'ground_service', label: 'Ground service', vi: 'Dịch vụ mặt đất' },
-    { key: 'value_for_money', label: 'Value for money', vi: 'Đáng đồng tiền' },
+    { key: 'seat_comfort', label: 'Seat comfort', vi: 'Ghế ngồi', short: 'Ghế ngồi' },
+    { key: 'cabin_service', label: 'Cabin service', vi: 'Phục vụ trên khoang', short: 'Phục vụ' },
+    { key: 'food_bev', label: 'Food & beverage', vi: 'Đồ ăn, thức uống', short: 'Đồ ăn' },
+    { key: 'entertainment', label: 'Entertainment', vi: 'Giải trí', short: 'Giải trí' },
+    { key: 'ground_service', label: 'Ground service', vi: 'Dịch vụ mặt đất', short: 'Mặt đất' },
+    { key: 'value_for_money', label: 'Value for money', vi: 'Đáng đồng tiền', short: 'Đáng tiền' },
   ];
   // Hai chỉ số khác thang, chỉ dùng trong bảng và thẻ tóm tắt (không vẽ chung trục 1–5).
   const extras = [
-    { key: 'overall', label: 'Overall /10', vi: 'Điểm tổng thể 1–10' },
-    { key: 'recommend', label: 'Recommend %', vi: 'Tỷ lệ giới thiệu' },
+    { key: 'overall', label: 'Overall', vi: 'Điểm tổng thể', short: 'Tổng thể /10' },
+    { key: 'recommend', label: 'Recommended', vi: 'Tỷ lệ khuyên dùng', short: 'Khuyên dùng' },
   ];
   const metrics = [...criteria, ...extras];
 
@@ -80,10 +80,12 @@
       + (3 * z7 + 19 * z5 + 17 * z3 - 15 * z) / (384 * df ** 3);
   }
 
-  /** CI 95% cho trung bình, tính từ histogram điểm (h[i] = số lượt chấm i+1 điểm). */
+  /** CI 95% cho trung bình, tính từ histogram điểm (h[i] = số lượt chấm i+1 điểm).
+      Không có CI khi chỉ có một lượt chấm hoặc mọi lượt chấm bằng nhau: mẫu không cho biết độ phân tán,
+      và một khoảng rộng bằng 0 sẽ bị đọc nhầm là chắc chắn tuyệt đối. */
   function meanCI(h, min = 1, max = h.length) {
     const st = histStats(h);
-    if (st.n < 2 || st.sd === null) return { ...st, lo: null, hi: null, half: null };
+    if (!st.sd) return { ...st, lo: null, hi: null, half: null };
     const half = (t975(st.n - 1) * st.sd) / Math.sqrt(st.n);
     return { ...st, half, lo: Math.max(min, st.mean - half), hi: Math.min(max, st.mean + half) };
   }
@@ -157,6 +159,14 @@
     };
   }
 
+  /** So CI 95% của một hãng với trung vị nhóm (st lấy từ summary).
+      'up' / 'down': cả khoảng nằm trên / dưới trung vị. 'mid': khoảng chứa trung vị, tức chưa đủ bằng chứng
+      là khác, không có nghĩa là bằng nhau. 'none': không có CI, hoặc không có hãng khác để so. */
+  function verdict(ci, st) {
+    if (!ci || ci.lo === null || st.n < 2) return 'none';
+    return ci.lo > st.median ? 'up' : ci.hi < st.median ? 'down' : 'mid';
+  }
+
   /** Độ lệch chuẩn mẫu (n-1) tính từ histogram điểm 1–5. */
   function histStats(h) {
     const n = h.reduce((s, x) => s + x, 0);
@@ -166,7 +176,7 @@
     return { n, mean: m, sd: n > 1 ? Math.sqrt(ss / (n - 1)) : null };
   }
 
-  const api = { criteria, extras, metrics, mean, quantile, hash, decode, encode, aggregate, eligible, summary, histStats, t975, meanCI, wilson };
+  const api = { criteria, extras, metrics, mean, quantile, hash, decode, encode, aggregate, eligible, summary, verdict, histStats, t975, meanCI, wilson };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.DashboardStats = api;
 })(typeof globalThis !== 'undefined' ? globalThis : this);
