@@ -11,6 +11,12 @@ import webbrowser
 ROOT = Path(__file__).resolve().parent / 'dist'
 
 class Handler(SimpleHTTPRequestHandler):
+    # Khai báo rõ kiểu tệp: trên một số máy Windows, Registry gán .js là text/plain và nosniff sẽ chặn script.
+    extensions_map = {
+        **SimpleHTTPRequestHandler.extensions_map,
+        '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
+    }
+
     def log_message(self, format, *args):
         if sys.stderr is not None:
             super().log_message(format, *args)

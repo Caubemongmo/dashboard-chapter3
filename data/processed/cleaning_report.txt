@@ -12,7 +12,8 @@ Tỷ lệ thiếu theo tiêu chí (giữ nguyên, không điền giá trị; m�
   value_for_money  thiếu   3.0%  (59,327 lượt chấm)
   overall          thiếu   2.9%  (59,401 lượt chấm)
   recommended      thiếu   2.3%  (59,761 lượt chấm)
-1,713 review không chấm tiêu chí nào (vẫn giữ vì có overall/recommended).
+1,713 review không chấm tiêu chí nào: 1,695 vẫn có overall hoặc recommended, 18 không có điểm nào (chỉ được tính vào số review).
+9 review cùng hãng, cùng nội dung nhưng khác ngày, người viết hoặc điểm: giữ lại vì quá ít để đổi kết quả.
 Kết quả: 61,183 review, 81 hãng, năm 2002–2019.
 Ghi dist/data.js (779 KB).
 Ghi data/processed/reviews_clean.csv và airline_category_summary.csv (486 dòng).
